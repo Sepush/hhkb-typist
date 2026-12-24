@@ -29,16 +29,8 @@ export interface KeycapPalette {
   modSubtleText: string;
   modBump: string;
 
-  fnActiveBg: string;
-  fnActiveSide: string;
-  fnText: string;
-  fnInactiveBg: string;
-  fnInactiveSide: string;
-  fnBarArrow: string;
-  fnBarNavigation: string;
-  fnBarFunction: string;
-  fnBarMedia: string;
-  fnBarOther: string;
+  fnPillBg: string;
+  fnPillText: string;
   fnMasterRing: string;
 }
 
@@ -71,17 +63,9 @@ export const CHARCOAL_PALETTE: KeycapPalette = {
   modSubtleText: '#c6c9d1',
   modBump: '#aeb1ba',
 
-  fnActiveBg: '#f6f5f1',
-  fnActiveSide: '#b8b5ad',
-  fnText: '#1b1e25',
-  fnInactiveBg: '#7e7d79',
-  fnInactiveSide: '#5c5b58',
-  fnBarArrow: '#c9411f',
-  fnBarNavigation: '#1f5fd0',
-  fnBarFunction: '#343b48',
-  fnBarMedia: '#8f5a00',
-  fnBarOther: '#5b4b8a',
-  fnMasterRing: '#c9411f',
+  fnPillBg: '#ffd166',
+  fnPillText: '#1b1e25',
+  fnMasterRing: '#8cc0ff',
 };
 
 export const IVORY_PALETTE: KeycapPalette = {
@@ -113,17 +97,9 @@ export const IVORY_PALETTE: KeycapPalette = {
   modSubtleText: '#3c414a',
   modBump: '#666c76',
 
-  fnActiveBg: '#f6f5f1',
-  fnActiveSide: '#b8b5ad',
-  fnText: '#1b1e25',
-  fnInactiveBg: '#8f8e89',
-  fnInactiveSide: '#6f6e6a',
-  fnBarArrow: '#c9411f',
-  fnBarNavigation: '#1f5fd0',
-  fnBarFunction: '#343b48',
-  fnBarMedia: '#8f5a00',
-  fnBarOther: '#5b4b8a',
-  fnMasterRing: '#c9411f',
+  fnPillBg: '#1b56c4',
+  fnPillText: '#ffffff',
+  fnMasterRing: '#1b56c4',
 };
 
 export const PALETTES = {
@@ -161,16 +137,8 @@ export function paletteToCssVars(p: KeycapPalette): CSSProperties {
     '--mod-subtle-text': p.modSubtleText,
     '--mod-bump': p.modBump,
 
-    '--fn-active-bg': p.fnActiveBg,
-    '--fn-active-side': p.fnActiveSide,
-    '--fn-text': p.fnText,
-    '--fn-inactive-bg': p.fnInactiveBg,
-    '--fn-inactive-side': p.fnInactiveSide,
-    '--fn-bar-arrow': p.fnBarArrow,
-    '--fn-bar-nav': p.fnBarNavigation,
-    '--fn-bar-fn': p.fnBarFunction,
-    '--fn-bar-media': p.fnBarMedia,
-    '--fn-bar-other': p.fnBarOther,
+    '--fn-pill-bg': p.fnPillBg,
+    '--fn-pill-text': p.fnPillText,
     '--fn-master-ring': p.fnMasterRing,
   };
   return entries as CSSProperties;

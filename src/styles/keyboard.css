@@ -244,9 +244,7 @@
   right: 0;
   bottom: var(--skirt);
   border-radius: 3.5px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   color: var(--text);
   background-color: var(--bg);
   background-image: radial-gradient(115% 105% at 50% 32%, var(--hi) 0%, var(--bg) 62%, var(--edge) 100%);
@@ -290,23 +288,13 @@
   background: var(--side);
 }
 
-.keycap-face.face-topleft,
-.keycap-face.face-mod {
-  align-items: flex-start;
-  justify-content: flex-start;
-  padding: 6px 8px;
-  box-sizing: border-box;
-}
-
-.keycap-face.face-mod {
-  padding-top: 7px;
-}
-
-.legend-stack {
+.legend-main {
+  position: absolute;
+  top: 5px;
+  left: 8px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 1px;
   line-height: 1.08;
   user-select: none;
   pointer-events: none;
@@ -314,14 +302,13 @@
 
 .legend-base {
   font-family: var(--font-mono);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 650;
-  line-height: 1.12;
+  line-height: 1.1;
   color: var(--text);
 }
 
-.legend-stack.is-mod .legend-base,
-.kind-special .legend-base {
+.legend-base.is-mod {
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 600;
@@ -334,30 +321,86 @@
 
 .legend-shift {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
-  line-height: 1.15;
+  line-height: 1.05;
   color: var(--shift-text);
 }
 
-.legend-sub {
-  font-size: 11px;
+.legend-opt {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
   font-weight: 600;
-  line-height: 1.15;
+  line-height: 1.05;
   color: var(--sub-text);
 }
 
-.legend-subtle {
-  font-family: var(--font-mono);
-  font-size: 14px;
+.legend-corner {
+  position: absolute;
+  top: 5px;
+  right: 8px;
+  font-size: 11px;
   font-weight: 600;
+  line-height: 1.1;
+  color: var(--sub-text);
+  pointer-events: none;
+}
+
+.keycap-face.is-subtle .legend-base,
+.keycap-face.is-subtle .legend-shift,
+.keycap-face.is-subtle .legend-opt {
   color: var(--subtle-text);
-  user-select: none;
+}
+
+.fn-print-row {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  bottom: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.fn-print-row.is-right {
+  justify-content: flex-end;
+}
+
+.fn-print {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--subtle-text);
+  white-space: nowrap;
+}
+
+/* Fn 层开启：不改变键帽材质与底色，只把底部印刷的 Fn 副字原位高亮成色块 */
+.fn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 3px;
+  border-radius: 3px;
+  background: var(--fn-pill-bg);
+  color: var(--fn-pill-text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.hhkb-case .keycap.is-fn-master .keycap-face {
+  box-shadow:
+    inset 0 0 0 2px var(--fn-master-ring),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
 .home-bump {
   position: absolute;
-  bottom: 4px;
+  bottom: 9px;
   left: 50%;
   transform: translateX(-50%);
   width: 12px;
@@ -367,7 +410,6 @@
   pointer-events: none;
 }
 
-/* 按下：键帽顶面向下行程移动，露出裙边变薄，颜色与形状同时反馈 */
 .keycap.is-pressed {
   z-index: 3;
 }
@@ -375,23 +417,19 @@
 .hhkb-case .keycap.is-pressed .keycap-face {
   background-color: #d95736;
   background-image: none;
-  color: #fff;
   transform: translateY(3.5px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 0 0 2px var(--accent-ring);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.45);
 }
 
 .hhkb-case .keycap.is-pressed .legend-base,
 .hhkb-case .keycap.is-pressed .legend-shift,
-.hhkb-case .keycap.is-pressed .legend-sub,
-.hhkb-case .keycap.is-pressed .legend-subtle,
-.hhkb-case .keycap.is-pressed .fn-label {
+.hhkb-case .keycap.is-pressed .legend-opt,
+.hhkb-case .keycap.is-pressed .legend-corner {
   color: #fff;
 }
 
-.hhkb-case .keycap.is-pressed .fn-bar {
-  display: none;
+.hhkb-case .keycap.is-pressed .home-bump {
+  background: rgba(255, 255, 255, 0.85);
 }
 
 .keycap.is-mapped .keycap-face {
@@ -408,14 +446,15 @@
   outline-offset: -2px;
 }
 
-.target-dot {
-  display: none;
-}
-
 .keycap.is-error .keycap-face {
   background-color: #c92f3e;
   background-image: none;
   transform: translateY(3px);
+}
+
+.keycap.is-error .legend-base,
+.keycap.is-error .legend-shift {
+  color: #fff;
 }
 
 .keycap.is-calibration-target {
@@ -425,88 +464,6 @@
 .keycap.is-calibration-target .keycap-face {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
-}
-
-/* Fn 层预览：纯色无透明压暗；所有有效功能键统一亮白底 + 深墨字，分组用顶部 4px 色条 */
-.hhkb-case.is-fn-mode .keycap {
-  background: var(--fn-inactive-side);
-}
-
-.hhkb-case.is-fn-mode .keycap-face {
-  background-color: var(--fn-inactive-bg);
-  background-image: none;
-  box-shadow: none;
-  color: var(--fn-text);
-}
-
-.hhkb-case.is-fn-mode .keycap.is-fn-active-key,
-.hhkb-case.is-fn-mode .keycap.is-fn-master {
-  background: var(--fn-active-side);
-}
-
-.hhkb-case.is-fn-mode .keycap.is-fn-active-key .keycap-face,
-.hhkb-case.is-fn-mode .keycap.is-fn-master .keycap-face {
-  background-color: var(--fn-active-bg);
-  background-image: none;
-  color: var(--fn-text);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.8),
-    0 1px 2px rgba(0, 0, 0, 0.2);
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding-top: 4px;
-}
-
-.keycap.is-fn-master .keycap-face {
-  box-shadow: inset 0 0 0 2px var(--fn-master-ring) !important;
-}
-
-.fn-bar {
-  position: absolute;
-  top: 0;
-  left: 6px;
-  right: 6px;
-  height: 4px;
-  border-radius: 0 0 2px 2px;
-  pointer-events: none;
-}
-
-.fn-arrow .fn-bar {
-  background: var(--fn-bar-arrow);
-}
-.fn-navigation .fn-bar {
-  background: var(--fn-bar-nav);
-}
-.fn-function .fn-bar {
-  background: var(--fn-bar-fn);
-}
-.fn-media .fn-bar {
-  background: var(--fn-bar-media);
-}
-.fn-keypad .fn-bar,
-.fn-system .fn-bar {
-  background: var(--fn-bar-other);
-}
-
-.fn-label {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.1;
-  color: var(--fn-text);
-  user-select: none;
-}
-
-.fn-label.is-arrow {
-  font-size: 23px;
-  font-weight: 800;
-  line-height: 1;
-}
-
-.fn-label.is-master {
-  font-size: 13.5px;
-  color: var(--fn-text);
 }
 
 .kb-shoulder-slot,

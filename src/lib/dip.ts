@@ -68,17 +68,12 @@ export function getRoleDisplay(role: SlotRole, dip: DipState): { legend: string;
 }
 
 export function getEffectivePrintedLegend(
-  keyId: string,
+  _keyId: string,
   baseLegend: string,
   baseSub: string | undefined,
-  dip: DipState,
+  _dip: DipState,
 ): { legend: string; sub?: string } {
-  if (keyId === 'Backspace') {
-    return { legend: getTopRightAction(dip) === 'backspace' ? 'Backspace' : 'Delete' };
-  }
-  if (keyId === 'AltLeft') return getRoleDisplay(getLeftSlotRoles(dip).outer, dip);
-  if (keyId === 'MetaLeft') return getRoleDisplay(getLeftSlotRoles(dip).inner, dip);
-  if (keyId === 'MetaRight') return getRoleDisplay('meta', dip);
+  // 实体键帽的印刷字不会随背面 DIP 开关改变；DIP 改变的是当前生效行为。
   return { legend: baseLegend, sub: baseSub };
 }
 

@@ -210,7 +210,7 @@ export function HhkbKeyboard() {
         size="small"
       >
         <div
-          className={`hhkb-case colorway-${settings.colorway} ${fnModeActive ? 'is-fn-mode' : ''}`}
+          className={`hhkb-case colorway-${settings.colorway}`}
           style={paletteToCssVars(PALETTES[settings.colorway])}
         >
           <div className="kb-well">
@@ -279,13 +279,8 @@ export function HhkbKeyboard() {
                       .filter(Boolean)
                       .join(' ');
 
-                    const faceClasses = [
-                      'keycap-face',
-                      key.kind === 'num' || key.kind === 'punct' ? 'face-topleft' : '',
-                      key.kind === 'mod' || key.kind === 'special' ? 'face-mod' : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' ');
+                    const isBackspace = key.id === 'Backspace';
+                    const isFnBackspaceActive = topRightAction === 'backspace' ? 'Clear' : 'BS';
 
                     return (
                       <div className="key-slot" key={key.id} style={{ width: `${(key.w / 15) * 100}%` }}>
@@ -299,54 +294,77 @@ export function HhkbKeyboard() {
                           title={getTooltipForSlot(key, printed.legend, dip, topRightAction)}
                           type="button"
                         >
-                          <span className={faceClasses}>
-                            {fnModeActive ? (
-                              isFnMaster ? (
-                                <span className="fn-label is-master">Fn</span>
-                              ) : key.fn ? (
-                                <>
-                                  <i className="fn-bar" aria-hidden="true" />
-                                  <span className={`fn-label ${key.fn.group === 'arrow' ? 'is-arrow' : ''}`}>
-                                    {key.fn.label}
-                                  </span>
-                                </>
-                              ) : null
-                            ) : (
-                              <>
-                                {settings.legendMode === 'full' && (
-                                  <span
-                                    className={`legend-stack ${key.kind === 'mod' || key.kind === 'special' ? 'is-mod' : ''}`}
-                                  >
-                                    {key.kind === 'mod' || key.kind === 'special' ? (
-                                      <>
-                                        {printed.sub && <span className="legend-sub">{printed.sub}</span>}
-                                        {printed.legend && (
-                                          <span
-                                            className={`legend-base ${printed.legend.length > 6 ? 'is-long' : ''}`}
-                                          >
-                                            {printed.legend}
-                                          </span>
-                                        )}
-                                      </>
-                                    ) : (
-                                      <>
-                                        {key.shift && key.shift !== printed.legend && (
-                                          <span className="legend-shift">{key.shift}</span>
-                                        )}
-                                        {printed.legend && (
-                                          <span className="legend-base">{printed.legend}</span>
-                                        )}
-                                      </>
+                          <span
+                            className={`keycap-face ${settings.legendMode === 'subtle' ? 'is-subtle' : ''}`}
+                          >
+                            {settings.legendMode !== 'blank' && printed.legend && (
+                              <span
+                                className={`legend-main ${
+                                  key.kind === 'num' || key.kind === 'punct' ? 'is-two-line' : ''
+                                }`}
+                              >
+                                {key.kind === 'num' || key.kind === 'punct' ? (
+                                  <>
+                                    {settings.legendMode === 'full' && key.shift && (
+                                      <span className="legend-shift">{key.shift}</span>
                                     )}
+                                    <span className="legend-base">{key.legend}</span>
+                                  </>
+                                ) : key.sub && key.kind === 'mod' ? (
+                                  <>
+                                    <span className="legend-opt">{printed.sub}</span>
+                                    <span className={`legend-base is-mod`}>{printed.legend}</span>
+                                  </>
+                                ) : (
+                                  <span
+                                    className={`legend-base ${key.kind !== 'alpha' ? 'is-mod' : ''} ${printed.legend.length > 5 ? 'is-long' : ''}`}
+                                  >
+                                    {printed.legend}
                                   </span>
                                 )}
-                                {settings.legendMode === 'subtle' && printed.legend && (
-                                  <span className="legend-subtle">{printed.legend}</span>
+                              </span>
+                            )}
+
+                            {settings.legendMode === 'full' && key.corner && (
+                              <span className="legend-corner">{key.corner}</span>
+                            )}
+
+                            {fnModeActive ? (
+                              <span className={`fn-print-row ${key.id === 'Enter' ? 'is-right' : ''}`}>
+                                {isBackspace ? (
+                                  <>
+                                    <span className={isFnBackspaceActive === 'BS' ? 'fn-pill' : 'fn-print'}>
+                                      BS
+                                    </span>
+                                    <span
+                                      className={isFnBackspaceActive === 'Clear' ? 'fn-pill' : 'fn-print'}
+                                    >
+                                      Clear
+                                    </span>
+                                  </>
+                                ) : (
+                                  key.fn && <span className="fn-pill">{key.fn.label}</span>
                                 )}
-                                {key.homeBump && <span className="home-bump" aria-hidden="true" />}
-                              </>
+                              </span>
+                            ) : (
+                              settings.legendMode === 'full' &&
+                              (isBackspace || key.fn) && (
+                                <span className={`fn-print-row ${key.id === 'Enter' ? 'is-right' : ''}`}>
+                                  {isBackspace ? (
+                                    <>
+                                      <span className="fn-print">BS</span>
+                                      <span className="fn-print">Clear</span>
+                                    </>
+                                  ) : (
+                                    key.fn && <span className="fn-print">{key.fn.label}</span>
+                                  )}
+                                </span>
+                              )
                             )}
                           </span>
+                          {key.homeBump && settings.legendMode !== 'full' && !fnModeActive && (
+                            <span className="home-bump" aria-hidden="true" />
+                          )}
                         </button>
                       </div>
                     );

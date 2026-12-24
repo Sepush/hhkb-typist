@@ -19,14 +19,12 @@ describe('keycap visibility standards (Apple HIG / WCAG AA)', () => {
       expect(contrastRatio(p.modBump, p.modBg)).toBeGreaterThanOrEqual(3);
     });
 
-    it(`${name}: Fn preview uses solid non-dimmed surfaces with >=7:1 text contrast`, () => {
-      expect(contrastRatio(p.fnText, p.fnActiveBg)).toBeGreaterThanOrEqual(7);
-      const bars = [p.fnBarArrow, p.fnBarNavigation, p.fnBarFunction, p.fnBarMedia, p.fnBarOther];
-      for (const bar of bars) {
-        expect(contrastRatio(bar, p.fnActiveBg)).toBeGreaterThanOrEqual(3);
-      }
-      expect(contrastRatio(p.fnActiveBg, p.fnInactiveBg)).toBeGreaterThanOrEqual(3);
-      expect(contrastRatio(p.fnMasterRing, p.fnActiveBg)).toBeGreaterThanOrEqual(3);
+    it(`${name}: highlighted Fn sub-legend pills meet WCAG AA text and 3:1 boundary contrast`, () => {
+      expect(contrastRatio(p.fnPillText, p.fnPillBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(p.fnPillBg, p.alphaBg)).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(p.fnPillBg, p.modBg)).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(p.fnMasterRing, p.alphaBg)).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(p.fnMasterRing, p.modBg)).toBeGreaterThanOrEqual(3);
     });
   }
 

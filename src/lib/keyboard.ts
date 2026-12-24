@@ -24,6 +24,7 @@ export interface KeySpec {
   legend: string;
   shift?: string;
   sub?: string;
+  corner?: string;
   fn?: FnSpec;
   kind: KeyKind;
   homeBump?: boolean;
@@ -73,7 +74,7 @@ const RAW_KEYS: KeySpec[][] = [
       w: 1,
       row: 0,
       legend: 'Esc',
-      fn: fn('Pwr', '开机 / 电源键', 'system'),
+      fn: fn('Power', '电源 Power', 'system'),
       kind: 'special',
     },
     ...Array.from({ length: 10 }, (_, i) =>
@@ -98,7 +99,14 @@ const RAW_KEYS: KeySpec[][] = [
       fn: fn('Caps', '切换大小写 Caps Lock', 'system'),
       kind: 'special',
     },
-    ...'QWERTYUIOP'.split('').map(ch => ALPHA(`Key${ch}`, ch, 1)),
+    ...'QWERTYUIOP'.split('').map(ch => {
+      const extra: Record<string, FnSpec> = {
+        I: fn('PScr', 'Print Screen / SysRq', 'system'),
+        O: fn('ScrLk', 'Scroll Lock', 'system'),
+        P: fn('Paus', 'Pause / Break', 'system'),
+      };
+      return ALPHA(`Key${ch}`, ch, 1, extra[ch]);
+    }),
     { ...PUNCT('BracketLeft', '[', '{'), fn: fn('↑', '方向键 上', 'arrow') },
     PUNCT('BracketRight', ']', '}'),
     {
@@ -106,16 +114,16 @@ const RAW_KEYS: KeySpec[][] = [
       code: 'Backspace',
       w: 1.5,
       row: 1,
-      legend: 'Backspace',
+      legend: 'Delete',
       kind: 'special',
     },
   ],
   [
     { id: 'ControlLeft', code: 'ControlLeft', w: 1.75, row: 2, legend: 'Control', kind: 'mod' },
-    ALPHA('KeyA', 'A', 2, fn('Vol−', '音量减小', 'media')),
-    ALPHA('KeyS', 'S', 2, fn('Vol+', '音量增大', 'media')),
+    ALPHA('KeyA', 'A', 2, fn('Vol_Up', '音量增大 Vol Up', 'media')),
+    ALPHA('KeyS', 'S', 2, fn('Vol_Dn', '音量减小 Vol Down', 'media')),
     ALPHA('KeyD', 'D', 2, fn('Mute', '静音切换', 'media')),
-    ALPHA('KeyF', 'F', 2),
+    ALPHA('KeyF', 'F', 2, fn('Eject', '推出 / Eject', 'media')),
     ALPHA('KeyG', 'G', 2),
     ALPHA('KeyH', 'H', 2, fn('*', '小键盘乘号 *', 'keypad')),
     ALPHA('KeyJ', 'J', 2, fn('/', '小键盘除号 /', 'keypad')),
@@ -123,7 +131,15 @@ const RAW_KEYS: KeySpec[][] = [
     ALPHA('KeyL', 'L', 2, fn('PgUp', '向上翻页 / Page Up', 'navigation')),
     { ...PUNCT('Semicolon', ';', ':'), fn: fn('←', '方向键 左', 'arrow') },
     { ...PUNCT('Quote', "'", '"'), fn: fn('→', '方向键 右', 'arrow') },
-    { id: 'Enter', code: 'Enter', w: 2.25, row: 2, legend: 'Return', kind: 'special' },
+    {
+      id: 'Enter',
+      code: 'Enter',
+      w: 2.25,
+      row: 2,
+      legend: 'Return',
+      fn: fn('Enter', 'Enter 键', 'system'),
+      kind: 'special',
+    },
   ],
   [
     { id: 'ShiftLeft', code: 'ShiftLeft', w: 2.25, row: 3, legend: 'Shift', kind: 'mod' },
@@ -137,11 +153,20 @@ const RAW_KEYS: KeySpec[][] = [
     { id: 'HHKB_Fn', code: 'HHKB_Fn', w: 1, row: 3, legend: 'Fn', kind: 'mod' },
   ],
   [
-    { id: 'AltLeft', code: 'AltLeft', w: 1, row: 4, legend: 'Alt', sub: '⌥', kind: 'mod' },
-    { id: 'MetaLeft', code: 'MetaLeft', w: 1.5, row: 4, legend: '◇', sub: '⌘', kind: 'mod' },
+    { id: 'AltLeft', code: 'AltLeft', w: 1, row: 4, legend: 'Alt', sub: 'Opt', kind: 'mod' },
+    { id: 'MetaLeft', code: 'MetaLeft', w: 1.5, row: 4, legend: '◇', corner: '⌘', kind: 'mod' },
     { id: 'Space', code: 'Space', w: 6, row: 4, legend: '', kind: 'space' },
-    { id: 'MetaRight', code: 'MetaRight', w: 1.5, row: 4, legend: '◇', sub: '⌘', kind: 'mod' },
-    { id: 'AltRight', code: 'AltRight', w: 1, row: 4, legend: 'Alt', sub: '⌥', kind: 'mod' },
+    {
+      id: 'MetaRight',
+      code: 'MetaRight',
+      w: 1.5,
+      row: 4,
+      legend: '◇',
+      corner: '⌘',
+      fn: fn('Stop', 'Fn + 右◇：Stop（HHK 模式）', 'system'),
+      kind: 'mod',
+    },
+    { id: 'AltRight', code: 'AltRight', w: 1, row: 4, legend: 'Alt', sub: 'Opt', kind: 'mod' },
   ],
 ];
 
