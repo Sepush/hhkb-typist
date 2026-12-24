@@ -193,7 +193,7 @@
   --pitch: calc(100cqw / 15);
   --key-gap: 6px;
   --cap-u: calc(var(--pitch) - var(--key-gap));
-  --skirt: 6px;
+  --skirt: 14px;
   background: var(--case-well);
   border-radius: 2px;
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
@@ -240,9 +240,10 @@
 .keycap-face {
   position: absolute;
   top: 0;
-  left: 0;
-  right: 0;
+  left: 3px;
+  right: 3px;
   bottom: var(--skirt);
+  z-index: 2;
   border-radius: 3.5px;
   display: block;
   color: var(--text);
@@ -269,6 +270,7 @@
   --subtle-text: var(--alpha-subtle-text);
   --bump: var(--alpha-bump);
   --side: var(--alpha-side);
+  --side-text: var(--alpha-side-text);
 }
 
 .keycap.kind-mod,
@@ -282,6 +284,7 @@
   --subtle-text: var(--mod-subtle-text);
   --bump: var(--mod-bump);
   --side: var(--mod-side);
+  --side-text: var(--mod-side-text);
 }
 
 .keycap {
@@ -352,32 +355,49 @@
   color: var(--subtle-text);
 }
 
-.fn-print-row {
+.keycap-side {
   position: absolute;
-  left: 7px;
-  right: 7px;
-  bottom: 3px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--skirt);
+  z-index: 1;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  background-color: var(--side);
+  border-radius: 0 0 4px 4px;
+  box-shadow:
+    inset 0 2px 2px rgba(0, 0, 0, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.14);
   pointer-events: none;
+  overflow: hidden;
 }
 
-.fn-print-row.is-right {
-  justify-content: flex-end;
+.keycap-side.is-dual {
+  justify-content: space-between;
+  padding: 0 9px;
 }
 
-.fn-print {
+.side-text {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 600;
-  line-height: 1.1;
-  color: var(--subtle-text);
+  line-height: 1;
+  color: var(--side-text);
   white-space: nowrap;
 }
 
-/* Fn 层开启：不改变键帽材质与底色，只把底部印刷的 Fn 副字原位高亮成色块 */
-.fn-pill {
+.side-plain {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--side-text);
+  white-space: nowrap;
+}
+
+.side-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -386,9 +406,9 @@
   background: var(--fn-pill-bg);
   color: var(--fn-pill-text);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
-  line-height: 1.05;
+  line-height: 1;
   white-space: nowrap;
 }
 
@@ -400,7 +420,7 @@
 
 .home-bump {
   position: absolute;
-  bottom: 9px;
+  bottom: 4px;
   left: 50%;
   transform: translateX(-50%);
   width: 12px;
@@ -426,10 +446,6 @@
 .hhkb-case .keycap.is-pressed .legend-opt,
 .hhkb-case .keycap.is-pressed .legend-corner {
   color: #fff;
-}
-
-.hhkb-case .keycap.is-pressed .home-bump {
-  background: rgba(255, 255, 255, 0.85);
 }
 
 .keycap.is-mapped .keycap-face {

@@ -328,43 +328,36 @@ export function HhkbKeyboard() {
                             {settings.legendMode === 'full' && key.corner && (
                               <span className="legend-corner">{key.corner}</span>
                             )}
-
+                          </span>
+                          <span className={`keycap-side ${isBackspace ? 'is-dual' : ''}`}>
                             {fnModeActive ? (
-                              <span className={`fn-print-row ${key.id === 'Enter' ? 'is-right' : ''}`}>
-                                {isBackspace ? (
-                                  <>
-                                    <span className={isFnBackspaceActive === 'BS' ? 'fn-pill' : 'fn-print'}>
-                                      BS
-                                    </span>
-                                    <span
-                                      className={isFnBackspaceActive === 'Clear' ? 'fn-pill' : 'fn-print'}
-                                    >
-                                      Clear
-                                    </span>
-                                  </>
-                                ) : (
-                                  key.fn && <span className="fn-pill">{key.fn.label}</span>
-                                )}
-                              </span>
-                            ) : (
-                              settings.legendMode === 'full' &&
-                              (isBackspace || key.fn) && (
-                                <span className={`fn-print-row ${key.id === 'Enter' ? 'is-right' : ''}`}>
-                                  {isBackspace ? (
-                                    <>
-                                      <span className="fn-print">BS</span>
-                                      <span className="fn-print">Clear</span>
-                                    </>
-                                  ) : (
-                                    key.fn && <span className="fn-print">{key.fn.label}</span>
-                                  )}
-                                </span>
+                              isBackspace ? (
+                                <>
+                                  <span className={isFnBackspaceActive === 'BS' ? 'side-pill' : 'side-plain'}>
+                                    BS
+                                  </span>
+                                  <span
+                                    className={isFnBackspaceActive === 'Clear' ? 'side-pill' : 'side-plain'}
+                                  >
+                                    Clear
+                                  </span>
+                                </>
+                              ) : (
+                                key.fn && <span className="side-pill">{key.fn.label}</span>
                               )
+                            ) : settings.legendMode === 'full' && (isBackspace || key.fn) ? (
+                              isBackspace ? (
+                                <>
+                                  <span className="side-text">BS</span>
+                                  <span className="side-text">Clear</span>
+                                </>
+                              ) : (
+                                key.fn && <span className="side-text">{key.fn.label}</span>
+                              )
+                            ) : (
+                              key.homeBump && <span className="home-bump" aria-hidden="true" />
                             )}
                           </span>
-                          {key.homeBump && settings.legendMode !== 'full' && !fnModeActive && (
-                            <span className="home-bump" aria-hidden="true" />
-                          )}
                         </button>
                       </div>
                     );

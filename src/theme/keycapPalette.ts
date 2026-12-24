@@ -19,6 +19,7 @@ export interface KeycapPalette {
   alphaSubText: string;
   alphaSubtleText: string;
   alphaBump: string;
+  alphaSideText: string;
 
   modBg: string;
   modHi: string;
@@ -28,6 +29,7 @@ export interface KeycapPalette {
   modSubText: string;
   modSubtleText: string;
   modBump: string;
+  modSideText: string;
 
   fnPillBg: string;
   fnPillText: string;
@@ -53,6 +55,7 @@ export const CHARCOAL_PALETTE: KeycapPalette = {
   alphaSubText: '#d3d5dc',
   alphaSubtleText: '#c6c9d1',
   alphaBump: '#aeb1ba',
+  alphaSideText: '#d5d8e0',
 
   modBg: '#4b4d53',
   modHi: '#555860',
@@ -62,6 +65,7 @@ export const CHARCOAL_PALETTE: KeycapPalette = {
   modSubText: '#d3d5dc',
   modSubtleText: '#c6c9d1',
   modBump: '#aeb1ba',
+  modSideText: '#d5d8e0',
 
   fnPillBg: '#ffd166',
   fnPillText: '#1b1e25',
@@ -87,6 +91,7 @@ export const IVORY_PALETTE: KeycapPalette = {
   alphaSubText: '#20232a',
   alphaSubtleText: '#585c66',
   alphaBump: '#7a7d85',
+  alphaSideText: '#20232a',
 
   modBg: '#c5cad0',
   modHi: '#d0d5db',
@@ -96,8 +101,9 @@ export const IVORY_PALETTE: KeycapPalette = {
   modSubText: '#20232a',
   modSubtleText: '#3c414a',
   modBump: '#666c76',
+  modSideText: '#20232a',
 
-  fnPillBg: '#1b56c4',
+  fnPillBg: '#16479f',
   fnPillText: '#ffffff',
   fnMasterRing: '#1b56c4',
 };
@@ -127,6 +133,7 @@ export function paletteToCssVars(p: KeycapPalette): CSSProperties {
     '--alpha-sub-text': p.alphaSubText,
     '--alpha-subtle-text': p.alphaSubtleText,
     '--alpha-bump': p.alphaBump,
+    '--alpha-side-text': p.alphaSideText,
 
     '--mod-bg': p.modBg,
     '--mod-hi': p.modHi,
@@ -136,6 +143,7 @@ export function paletteToCssVars(p: KeycapPalette): CSSProperties {
     '--mod-sub-text': p.modSubText,
     '--mod-subtle-text': p.modSubtleText,
     '--mod-bump': p.modBump,
+    '--mod-side-text': p.modSideText,
 
     '--fn-pill-bg': p.fnPillBg,
     '--fn-pill-text': p.fnPillText,

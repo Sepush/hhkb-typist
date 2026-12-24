@@ -25,6 +25,10 @@ describe('keycap visibility standards (Apple HIG / WCAG AA)', () => {
       expect(contrastRatio(p.fnPillBg, p.modBg)).toBeGreaterThanOrEqual(3);
       expect(contrastRatio(p.fnMasterRing, p.alphaBg)).toBeGreaterThanOrEqual(3);
       expect(contrastRatio(p.fnMasterRing, p.modBg)).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(p.alphaSideText, p.alphaSide)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(p.modSideText, p.modSide)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(p.fnPillBg, p.alphaSide)).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(p.fnPillBg, p.modSide)).toBeGreaterThanOrEqual(3);
     });
   }
 
