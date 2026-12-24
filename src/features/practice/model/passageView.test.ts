@@ -26,8 +26,11 @@ describe('passageView pure view models', () => {
 });
 
 describe('computeCaretPosition', () => {
-  it('converts viewport rect into container-relative position centered vertically', () => {
-    const pos = computeCaretPosition({ left: 120, top: 80, height: 40 }, { left: 50, top: 40 }, 24);
-    expect(pos).toEqual({ x: 70, y: 48 });
+  it('centers caret on cap height relative to baseline and container', () => {
+    const pos = computeCaretPosition({ left: 120, baselineY: 232 }, { left: 50, top: 40 }, 17.5);
+    const expectedMargin = Math.max(2, Math.round(17.5 * 0.14 * 100) / 100);
+    expect(pos.x).toBe(70);
+    expect(pos.height).toBeCloseTo(17.5 + expectedMargin * 2, 2);
+    expect(pos.y + pos.height / 2).toBeCloseTo(232 - 17.5 / 2 - 40, 2);
   });
 });

@@ -53,18 +53,29 @@ export function formatPercent(value: number): string {
   return `${Math.round(value)}%`;
 }
 
-export interface CaretRect {
+export interface CaretAnchor {
   left: number;
-  top: number;
+  baselineY: number;
+}
+
+export interface CaretPosition {
+  x: number;
+  y: number;
   height: number;
 }
 
 export function computeCaretPosition(
-  anchor: CaretRect,
+  anchor: CaretAnchor,
   container: { left: number; top: number },
-  caretHeight: number,
-): { x: number; y: number } {
+  capHeight: number,
+): CaretPosition {
+  const margin = Math.max(2, Math.round(capHeight * 0.14 * 100) / 100);
+  const height = capHeight + margin * 2;
   const x = anchor.left - container.left;
-  const y = anchor.top - container.top + (anchor.height - caretHeight) / 2;
-  return { x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100 };
+  const y = anchor.baselineY - capHeight - margin - container.top;
+  return {
+    x: Math.round(x * 100) / 100,
+    y: Math.round(y * 100) / 100,
+    height: Math.round(height * 100) / 100,
+  };
 }
