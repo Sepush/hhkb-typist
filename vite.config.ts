@@ -1,7 +1,8 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite-plus';
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  base: command === 'build' ? '/hhkb-typist/' : '/',
   plugins: [react()],
   build: {
     chunkSizeWarningLimit: 600,
@@ -21,4 +22,4 @@ export default defineConfig({
       'vite-plus/prefer-vite-plus-imports': 'off',
     },
   },
-});
+}));
