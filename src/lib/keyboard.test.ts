@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest';
+import { HHKB_KEYS, HHKB_ROWS, getTargetPhysicalCodes, resolvePressedHighlight } from './keyboard';
+
+describe('HHKB physical layout and highlights', () => {
+  it('has exactly 60 keys across 5 rows of 15u', () => {
+    expect(HHKB_KEYS).toHaveLength(60);
+    for (const row of HHKB_ROWS) {
+      const sum = row.reduce((acc, key) => acc + (key ? key.w : 1.5), 0);
+      expect(sum).toBe(15);
+    }
+  });
+
+  it('marks only F and J as tactile home keys', () => {
+    const homes = HHKB_KEYS.filter(k => k.homeBump).map(k => k.code);
+    expect(homes.sort()).toEqual(['KeyF', 'KeyJ']);
+  });
+
+  it('highlights physical codes and effective remapped targets', () => {
+    const normal = resolvePressedHighlight({ code: 'KeyF', key: 'f' });
+    expect(normal.primaryCodes).toEqual(['KeyF']);
+    expect(normal.mappedCodes).toEqual([]);
+
+    const remapped = resolvePressedHighlight({ code: 'AltLeft', key: 'Meta' });
+    expect(remapped.primaryCodes).toEqual(['AltLeft']);
+    expect(remapped.mappedCodes).toEqual(['MetaLeft']);
+
+    const arrow = resolvePressedHighlight({ code: 'ArrowLeft', key: 'ArrowLeft' });
+    expect(arrow.primaryCodes).toEqual(['Semicolon']);
+    expect(arrow.fnActive).toBe(true);
+
+    const f5 = resolvePressedHighlight({ code: 'F5', key: 'F5' });
+    expect(f5.primaryCodes).toEqual(['Digit5']);
+    expect(f5.fnActive).toBe(true);
+  });
+
+  it('resolves target characters to physical keys with Shift and layout overrides', () => {
+    expect(getTargetPhysicalCodes('A')).toEqual(['KeyA', 'ShiftLeft']);
+    expect(getTargetPhysicalCodes('?')).toEqual(['Slash', 'ShiftLeft']);
+    expect(getTargetPhysicalCodes('{')).toEqual(['BracketLeft', 'ShiftLeft']);
+    expect(getTargetPhysicalCodes(' ')).toEqual(['Space']);
+    expect(getTargetPhysicalCodes('g', { KeyY: 'g' })).toEqual(['KeyY']);
+    expect(getTargetPhysicalCodes('A', {}, { KeyQ: 'ShiftLeft' })).toEqual(['KeyA', 'KeyQ']);
+  });
+});

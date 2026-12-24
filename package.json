@@ -1,0 +1,42 @@
+{
+  "name": "hhkb-typist",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev",
+    "build": "tsrs --noEmit -p tsconfig.json && vp build",
+    "preview": "vp preview",
+    "typecheck": "tsrs --noEmit -p tsconfig.json",
+    "lint": "vp lint .",
+    "lint:fix": "vp lint . --fix",
+    "fmt": "vp fmt --write .",
+    "fmt:check": "vp fmt --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "vp check"
+  },
+  "dependencies": {
+    "@pika-lab/react": "^0.3.1",
+    "jotai": "^3.1.1",
+    "lucide-react": "^1.96.0",
+    "motion": "^15.0.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "tsrs": "7.1.0",
+    "typescript": "^7.1.2",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
+    "vite-plus": "^1.12.0",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "packageManager": "pnpm@12.11.2"
+}
