@@ -5,6 +5,7 @@ export interface PassageCharVM {
   display: string;
   className: string;
   currentAttr?: 'true';
+  showCaretSlot: boolean;
 }
 
 export interface PassageWordVM {
@@ -40,6 +41,7 @@ export function buildPassageWords(target: string, typed: string[], finished: boo
         display: ch,
         className: cx('prompt-char', statusClass),
         currentAttr: isCurrent ? 'true' : undefined,
+        showCaretSlot: !finished && index === typed.length,
       };
     }),
   }));
@@ -53,29 +55,17 @@ export function formatPercent(value: number): string {
   return `${Math.round(value)}%`;
 }
 
-export interface CaretAnchor {
-  left: number;
-  baselineY: number;
-}
-
-export interface CaretPosition {
+export interface AnchorOffset {
   x: number;
   y: number;
-  height: number;
 }
 
-export function computeCaretPosition(
-  anchor: CaretAnchor,
+export function computeAnchorOffset(
+  slot: { left: number; top: number },
   container: { left: number; top: number },
-  capHeight: number,
-): CaretPosition {
-  const margin = Math.max(2, Math.round(capHeight * 0.14 * 100) / 100);
-  const height = capHeight + margin * 2;
-  const x = anchor.left - container.left;
-  const y = anchor.baselineY - capHeight - margin - container.top;
+): AnchorOffset {
   return {
-    x: Math.round(x * 100) / 100,
-    y: Math.round(y * 100) / 100,
-    height: Math.round(height * 100) / 100,
+    x: Math.round((slot.left - container.left) * 100) / 100,
+    y: Math.round((slot.top - container.top) * 100) / 100,
   };
 }

@@ -71,6 +71,7 @@
 }
 
 .sheet-passage {
+  position: relative;
   font-family: var(--font-mono);
   font-size: var(--area-font);
   line-height: var(--area-lh);
@@ -233,18 +234,15 @@
   }
 }
 
-.sheet-passage {
-  position: relative;
-}
-
-.prompt-char.is-pending,
-.prompt-char.is-current {
-  color: #7d818b;
-}
-
-:root[data-theme='dark'] .prompt-char.is-pending,
-:root[data-theme='dark'] .prompt-char.is-current {
-  color: #8d929e;
+.caret-slot {
+  display: inline-block;
+  width: 0;
+  height: 1em;
+  vertical-align: baseline;
+  letter-spacing: 0;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
 }
 
 .sheet-floating-caret {
@@ -252,10 +250,24 @@
   top: 0;
   left: 0;
   width: 3.5px;
-  border-radius: 999px;
-  background-color: var(--accent);
-  box-shadow: 0 0 10px var(--accent-ring);
+  height: 1em;
   pointer-events: none;
   z-index: 3;
   will-change: transform;
+  transition: transform 0.13s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.sheet-floating-caret.no-transition {
+  transition: none;
+}
+
+.caret-visual {
+  position: absolute;
+  top: 0.15em;
+  left: -50%;
+  width: 100%;
+  height: 0.93em;
+  border-radius: 999px;
+  background-color: var(--accent);
+  box-shadow: 0 0 10px var(--accent-ring);
 }

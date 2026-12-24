@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPassageWords, computeCaretPosition, formatClockSeconds, formatPercent } from './passageView';
+import { buildPassageWords, computeAnchorOffset, formatClockSeconds, formatPercent } from './passageView';
 
 describe('passageView pure view models', () => {
   it('marks pending, correct, wrong and current characters without logic in JSX', () => {
@@ -25,12 +25,14 @@ describe('passageView pure view models', () => {
   });
 });
 
-describe('computeCaretPosition', () => {
-  it('centers caret on cap height relative to baseline and container', () => {
-    const pos = computeCaretPosition({ left: 120, baselineY: 232 }, { left: 50, top: 40 }, 17.5);
-    const expectedMargin = Math.max(2, Math.round(17.5 * 0.14 * 100) / 100);
-    expect(pos.x).toBe(70);
-    expect(pos.height).toBeCloseTo(17.5 + expectedMargin * 2, 2);
-    expect(pos.y + pos.height / 2).toBeCloseTo(232 - 17.5 / 2 - 40, 2);
+describe('computeAnchorOffset and caret slot flags', () => {
+  it('marks only the character at the cursor with the caret slot and maps its DOM position', () => {
+    const flat = buildPassageWords('ab', [], false).flatMap(w => w.chars);
+    expect(flat.map(c => c.showCaretSlot)).toEqual([true, false]);
+
+    const after = buildPassageWords('ab', ['a'], false).flatMap(w => w.chars);
+    expect(after.map(c => c.showCaretSlot)).toEqual([false, true]);
+
+    expect(computeAnchorOffset({ left: 120, top: 208 }, { left: 50, top: 200 })).toEqual({ x: 70, y: 8 });
   });
 });

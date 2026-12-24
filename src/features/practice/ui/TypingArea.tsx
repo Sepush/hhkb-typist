@@ -1,25 +1,32 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAtomValue } from 'jotai';
 import { CaseSensitive, Clock, Gauge, RotateCcw, ShieldCheck } from 'lucide-react';
 import { Button, Kbd, ScrollArea, Tooltip } from '@pika-lab/react';
 import type { ScrollAreaActions } from '@pika-lab/react';
 import { cx } from '../../../app/utils/classNames';
 import { restartPractice, startNextPractice } from '../../../app/actions';
-import { buildPassageWords, formatClockSeconds, formatPercent } from '../model/passageView';
+import {
+  buildPassageWords,
+  formatClockSeconds,
+  formatPercent,
+  type PassageCharVM,
+} from '../model/passageView';
 import { lessonAtom, metricsAtom, sessionAtom } from '../model/practiceStore';
-import { PassageCaret } from './PassageCaret';
+import { CaretIndicator } from './CaretIndicator';
 
 export function TypingArea() {
   const session = useAtomValue(sessionAtom);
   const lesson = useAtomValue(lessonAtom);
   const areaRef = useRef<HTMLDivElement>(null);
   const passageRef = useRef<HTMLDivElement>(null);
+  const [slotNode, setSlotNode] = useState<HTMLSpanElement | null>(null);
   const actionsRef = useRef<ScrollAreaActions>(null);
   const lastLineRef = useRef<number | null>(null);
 
+  const isFinished = session.status === 'finished';
   const words = useMemo(
-    () => buildPassageWords(session.target, session.typed, session.status === 'finished'),
-    [session.target, session.typed, session.status],
+    () => buildPassageWords(session.target, session.typed, isFinished),
+    [session.target, session.typed, isFinished],
   );
 
   useEffect(() => {
@@ -61,18 +68,15 @@ export function TypingArea() {
           {words.map(word => (
             <span className="prompt-word" key={word.key}>
               {word.chars.map(ch => (
-                <span key={ch.index} className={ch.className} data-char-index={ch.index}>
-                  {ch.display}
-                </span>
+                <CharItem key={ch.index} vm={ch} setSlotNode={setSlotNode} />
               ))}
             </span>
           ))}
-          <PassageCaret
-            key={session.target}
-            containerRef={passageRef}
-            typedCount={session.typed.length}
-            finished={session.status === 'finished'}
+          <EndCaretSlot
+            atEnd={isFinished || session.typed.length >= Array.from(session.target).length}
+            setSlotNode={setSlotNode}
           />
+          <CaretIndicator slotNode={slotNode} containerRef={passageRef} resetKey={session.target} />
         </div>
       </ScrollArea>
 
@@ -147,4 +151,33 @@ function StatPill() {
       ))}
     </div>
   );
+}
+
+function CharItem({
+  vm,
+  setSlotNode,
+}: {
+  vm: PassageCharVM;
+  setSlotNode: (n: HTMLSpanElement | null) => void;
+}) {
+  const ref = vm.showCaretSlot ? setSlotNode : undefined;
+  return (
+    <>
+      {ref && <span ref={ref} className="caret-slot" aria-hidden="true" />}
+      <span className={vm.className} data-char-index={vm.index}>
+        {vm.display}
+      </span>
+    </>
+  );
+}
+
+function EndCaretSlot({
+  atEnd,
+  setSlotNode,
+}: {
+  atEnd: boolean;
+  setSlotNode: (n: HTMLSpanElement | null) => void;
+}) {
+  if (!atEnd) return null;
+  return <span ref={setSlotNode} className="caret-slot" aria-hidden="true" />;
 }

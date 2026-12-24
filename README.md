@@ -30,4 +30,4 @@ pnpm fmt         # format files (oxfmt)
 
 ## Stack
 
-React 19, TypeScript 7, Jotai, Motion, Pika UI, and plain CSS, built with Vite Plus (Oxlint, Oxfmt, Vitest) and tsrs. No CI configuration is included.
+React 19, TypeScript 7, Jotai, Pika UI, and plain CSS, built with Vite Plus (Oxlint, Oxfmt, Vitest) and tsrs. No CI configuration is included.
