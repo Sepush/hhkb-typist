@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { useAtomValue } from 'jotai';
 import { ConfigProvider, monoTheme, zhCN } from '@pika-lab/react';
 import { usePracticeKeyboard } from './hooks/usePracticeKeyboard';
+import { getPikaThemeOverrides, pikaComponentOptions, pikaFonts } from './theme/pika';
 import { themeModeAtom } from './state/store';
 import { Header } from './components/Header';
 import { ControlBar } from './components/ControlBar';
@@ -24,19 +25,15 @@ export function App() {
       locale={zhCN}
       theme={monoTheme}
       themeMode={themeMode}
-      themeOverrides={{
-        '--p-common-border-radius': '9px',
-        '--p-seed-accent': '#d95736',
-        '--p-seed-accent-hover': '#e46949',
-        '--p-seed-accent-pressed': '#c34828',
-        '--p-seed-accent-suppl': '#d95736',
-      }}
+      fonts={pikaFonts}
+      themeOverrides={getPikaThemeOverrides(themeMode)}
+      componentOptions={pikaComponentOptions}
     >
       <div
         className="app-root"
         onPointerDown={event => {
           const el = event.target as HTMLElement;
-          if (el.closest('button, input, textarea, select, [role="radiogroup"]')) return;
+          if (el.closest('button, input, textarea, select, [role="radiogroup"], .p-scroll-area')) return;
           if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
         }}
       >
@@ -48,8 +45,8 @@ export function App() {
             <HhkbKeyboard />
           </main>
           <footer className="site-footer">
-            <span>HHKB Typist · 为无刻与 Topre 手感而生</span>
-            <span>所有数据保存在本地浏览器 · 无需联网</span>
+            <span>HHKB Typist · 无刻与 Topre 手感练习室</span>
+            <span>设置、映射与成绩仅保存在本地浏览器</span>
           </footer>
         </div>
 

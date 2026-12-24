@@ -1,5 +1,13 @@
 export type KeyKind = 'alpha' | 'mod' | 'num' | 'punct' | 'special' | 'space';
 
+export type FnGroup = 'function' | 'arrow' | 'navigation' | 'media' | 'keypad' | 'system';
+
+export interface FnSpec {
+  label: string;
+  description: string;
+  group: FnGroup;
+}
+
 export interface KeySpec {
   id: string;
   code: string;
@@ -8,105 +16,124 @@ export interface KeySpec {
   legend: string;
   shift?: string;
   sub?: string;
-  fnLegend?: string;
+  fn?: FnSpec;
   kind: KeyKind;
   homeBump?: boolean;
 }
 
-const ALPHA = (code: string, letter: string, row: number): KeySpec => ({
+const fn = (label: string, description: string, group: FnGroup): FnSpec => ({ label, description, group });
+
+const ALPHA = (code: string, letter: string, row: number, fnSpec?: FnSpec): KeySpec => ({
   id: code,
   code,
   w: 1,
   row,
   legend: letter,
   shift: letter,
+  fn: fnSpec,
   kind: 'alpha',
   homeBump: letter === 'F' || letter === 'J',
 });
 
-const NUM = (digit: string, shift: string, row = 0): KeySpec => {
-  const code = digit === '0' ? 'Digit0' : `Digit${digit}`;
-  const fnMap: Record<string, string> = {
-    Digit1: 'F1',
-    Digit2: 'F2',
-    Digit3: 'F3',
-    Digit4: 'F4',
-    Digit5: 'F5',
-    Digit6: 'F6',
-    Digit7: 'F7',
-    Digit8: 'F8',
-    Digit9: 'F9',
-    Digit0: 'F10',
-  };
-  return { id: code, code, w: 1, row, legend: digit, shift, fnLegend: fnMap[code], kind: 'num' };
-};
+const NUM = (digit: string, shift: string, fnLabel: string): KeySpec => ({
+  id: digit === '0' ? 'Digit0' : `Digit${digit}`,
+  code: digit === '0' ? 'Digit0' : `Digit${digit}`,
+  w: 1,
+  row: 0,
+  legend: digit,
+  shift,
+  fn: fn(fnLabel, `功能键 ${fnLabel}`, 'function'),
+  kind: 'num',
+});
 
-const PUNCT = (
-  code: string,
-  legend: string,
-  shift: string,
-  fnLegend?: string,
-  kind: KeyKind = 'punct',
-): KeySpec => ({ id: code, code, w: 1, row: 0, legend, shift, fnLegend, kind });
+const PUNCT = (code: string, legend: string, shift: string, fnSpec?: FnSpec): KeySpec => ({
+  id: code,
+  code,
+  w: 1,
+  row: 0,
+  legend,
+  shift,
+  fn: fnSpec,
+  kind: 'punct',
+});
 
 const RAW_KEYS: KeySpec[][] = [
   [
-    { id: 'Escape', code: 'Escape', w: 1, row: 0, legend: 'Esc', fnLegend: 'Power', kind: 'special' },
+    {
+      id: 'Escape',
+      code: 'Escape',
+      w: 1,
+      row: 0,
+      legend: 'Esc',
+      fn: fn('Pwr', '开机 / 电源键', 'system'),
+      kind: 'special',
+    },
     ...Array.from({ length: 10 }, (_, i) =>
-      NUM(String((i + 1) % 10), ['!', '@', '#', '$', '%', '^', '&', '*', '(', ')'][i]),
+      NUM(
+        String((i + 1) % 10),
+        ['!', '@', '#', '$', '%', '^', '&', '*', '(', ')'][i],
+        i === 9 ? 'F10' : `F${i + 1}`,
+      ),
     ),
-    { ...PUNCT('Minus', '-', '_'), w: 1, row: 0, fnLegend: 'F11' },
-    { ...PUNCT('Equal', '=', '+'), w: 1, row: 0, fnLegend: 'F12' },
-    { ...PUNCT('Backslash', '\\', '|'), w: 1, row: 0, fnLegend: 'Ins' },
-    { ...PUNCT('Backquote', '`', '~'), w: 1, row: 0, fnLegend: 'Del' },
+    { ...PUNCT('Minus', '-', '_'), fn: fn('F11', '功能键 F11', 'function') },
+    { ...PUNCT('Equal', '=', '+'), fn: fn('F12', '功能键 F12', 'function') },
+    { ...PUNCT('Backslash', '\\', '|'), fn: fn('Ins', '插入 / Insert', 'navigation') },
+    { ...PUNCT('Backquote', '`', '~'), fn: fn('Del', '向前删除 / Delete', 'navigation') },
   ],
   [
-    { id: 'Tab', code: 'Tab', w: 1.5, row: 1, legend: 'Tab', fnLegend: 'Caps', kind: 'special' },
+    {
+      id: 'Tab',
+      code: 'Tab',
+      w: 1.5,
+      row: 1,
+      legend: 'Tab',
+      fn: fn('Caps', '切换大小写 Caps Lock', 'system'),
+      kind: 'special',
+    },
     ...'QWERTYUIOP'.split('').map(ch => ALPHA(`Key${ch}`, ch, 1)),
-    { ...PUNCT('BracketLeft', '[', '{'), w: 1, row: 1, fnLegend: '↑' },
-    { ...PUNCT('BracketRight', ']', '}'), w: 1, row: 1 },
-    { id: 'Backspace', code: 'Backspace', w: 1.5, row: 1, legend: 'Delete', sub: 'BS', kind: 'special' },
+    { ...PUNCT('BracketLeft', '[', '{'), fn: fn('↑', '方向键 上', 'arrow') },
+    PUNCT('BracketRight', ']', '}'),
+    {
+      id: 'Backspace',
+      code: 'Backspace',
+      w: 1.5,
+      row: 1,
+      legend: 'Backspace',
+      kind: 'special',
+    },
   ],
   [
-    { id: 'ControlLeft', code: 'ControlLeft', w: 1.75, row: 2, legend: 'Ctrl', sub: 'Control', kind: 'mod' },
-    ...'ASDFGHJKL'.split('').map(ch => {
-      const spec = ALPHA(`Key${ch}`, ch, 2);
-      const extra: Record<string, string> = {
-        A: 'Vol−',
-        S: 'Vol+',
-        D: 'Mute',
-        H: '*',
-        J: '/',
-        K: 'Home',
-        L: 'PgUp',
-      };
-      spec.fnLegend = extra[ch];
-      return spec;
-    }),
-    { ...PUNCT('Semicolon', ';', ':'), w: 1, row: 2, fnLegend: '←' },
-    { ...PUNCT('Quote', "'", '"'), w: 1, row: 2, fnLegend: '→' },
-    { id: 'Enter', code: 'Enter', w: 2.25, row: 2, legend: 'Enter', fnLegend: 'Enter', kind: 'special' },
+    { id: 'ControlLeft', code: 'ControlLeft', w: 1.75, row: 2, legend: 'Ctrl', kind: 'mod' },
+    ALPHA('KeyA', 'A', 2, fn('Vol−', '音量减小', 'media')),
+    ALPHA('KeyS', 'S', 2, fn('Vol+', '音量增大', 'media')),
+    ALPHA('KeyD', 'D', 2, fn('Mute', '静音切换', 'media')),
+    ALPHA('KeyF', 'F', 2),
+    ALPHA('KeyG', 'G', 2),
+    ALPHA('KeyH', 'H', 2, fn('*', '小键盘乘号 *', 'keypad')),
+    ALPHA('KeyJ', 'J', 2, fn('/', '小键盘除号 /', 'keypad')),
+    ALPHA('KeyK', 'K', 2, fn('Home', '跳到行首 / Home', 'navigation')),
+    ALPHA('KeyL', 'L', 2, fn('PgUp', '向上翻页 / Page Up', 'navigation')),
+    { ...PUNCT('Semicolon', ';', ':'), fn: fn('←', '方向键 左', 'arrow') },
+    { ...PUNCT('Quote', "'", '"'), fn: fn('→', '方向键 右', 'arrow') },
+    { id: 'Enter', code: 'Enter', w: 2.25, row: 2, legend: 'Enter', kind: 'special' },
   ],
   [
     { id: 'ShiftLeft', code: 'ShiftLeft', w: 2.25, row: 3, legend: 'Shift', kind: 'mod' },
-    ...'ZXCVBNM'.split('').map(ch => {
-      const spec = ALPHA(`Key${ch}`, ch, 3);
-      if (ch === 'N') spec.fnLegend = '+';
-      if (ch === 'M') spec.fnLegend = '−';
-      return spec;
-    }),
-    { ...PUNCT('Comma', ',', '<'), w: 1, row: 3, fnLegend: 'End' },
-    { ...PUNCT('Period', '.', '>'), w: 1, row: 3, fnLegend: 'PgDn' },
-    { ...PUNCT('Slash', '/', '?'), w: 1, row: 3, fnLegend: '↓' },
+    ...'ZXCVB'.split('').map(ch => ALPHA(`Key${ch}`, ch, 3)),
+    ALPHA('KeyN', 'N', 3, fn('+', '小键盘加号 +', 'keypad')),
+    ALPHA('KeyM', 'M', 3, fn('−', '小键盘减号 −', 'keypad')),
+    { ...PUNCT('Comma', ',', '<'), fn: fn('End', '跳到行尾 / End', 'navigation') },
+    { ...PUNCT('Period', '.', '>'), fn: fn('PgDn', '向下翻页 / Page Down', 'navigation') },
+    { ...PUNCT('Slash', '/', '?'), fn: fn('↓', '方向键 下', 'arrow') },
     { id: 'ShiftRight', code: 'ShiftRight', w: 1.75, row: 3, legend: 'Shift', kind: 'mod' },
     { id: 'HHKB_Fn', code: 'HHKB_Fn', w: 1, row: 3, legend: 'Fn', kind: 'mod' },
   ],
   [
-    { id: 'AltLeft', code: 'AltLeft', w: 1, row: 4, legend: 'Alt', sub: 'Opt', kind: 'mod' },
+    { id: 'AltLeft', code: 'AltLeft', w: 1, row: 4, legend: 'Alt', sub: '⌥', kind: 'mod' },
     { id: 'MetaLeft', code: 'MetaLeft', w: 1.5, row: 4, legend: '◇', sub: '⌘', kind: 'mod' },
     { id: 'Space', code: 'Space', w: 7, row: 4, legend: '', kind: 'space' },
     { id: 'MetaRight', code: 'MetaRight', w: 1.5, row: 4, legend: '◇', sub: '⌘', kind: 'mod' },
-    { id: 'AltRight', code: 'AltRight', w: 1, row: 4, legend: 'Alt', sub: 'Opt', kind: 'mod' },
+    { id: 'AltRight', code: 'AltRight', w: 1, row: 4, legend: 'Alt', sub: '⌥', kind: 'mod' },
   ],
 ];
 
@@ -116,6 +143,17 @@ export const HHKB_ROWS: (KeySpec | null)[][] = RAW_KEYS.map((row, rowIndex) =>
 );
 export const KEY_BY_CODE = new Map(HHKB_KEYS.map(key => [key.code, key]));
 export const KEY_BY_ID = new Map(HHKB_KEYS.map(key => [key.id, key]));
+
+export function getKeyPrimaryLabel(key: KeySpec): string {
+  return key.legend || 'Space';
+}
+
+export function getKeyTooltip(key: KeySpec): string {
+  const main = key.legend || 'Space';
+  const parts = [`${key.code} · 主层：${main}`];
+  if (key.fn) parts.push(`Fn 层：${key.fn.description}`);
+  return parts.join('\n');
+}
 
 const BASE_OUTPUT_BY_CODE: Record<string, string> = {
   Backquote: '`',
@@ -266,10 +304,10 @@ export function resolvePressedHighlight(
   }
 
   const primaryCodes: string[] = [];
-  if (KEY_BY_CODE.has(event.code)) {
-    primaryCodes.push(event.code);
+  const physicalSlotCode = event.code === 'Delete' ? 'Backspace' : event.code;
+  if (KEY_BY_CODE.has(physicalSlotCode)) {
+    primaryCodes.push(physicalSlotCode);
   } else if (event.code === 'CapsLock') {
-    // HHKB 物理上无 CapsLock 键；若系统将其映射回来，提示 Control 原位。
     primaryCodes.push('ControlLeft');
   }
 

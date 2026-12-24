@@ -2,6 +2,13 @@ import { atom, createStore } from 'jotai';
 import { atomWithStorage } from 'jotai/utils';
 import { buildLesson, type LessonCategory, type LessonLength } from '../lib/lessons';
 import { DEFAULT_MAPPING_PROFILE, getEffectiveOverrides, type MappingProfile } from '../lib/mapping';
+import {
+  detectOsPlatform,
+  inferDipFromCalibration,
+  normalizeDip,
+  type DipState,
+  type SlotObservation,
+} from '../lib/dip';
 import type { HighlightResolution } from '../lib/keyboard';
 import {
   backspace,
@@ -20,6 +27,7 @@ export type ModalKind = 'none' | 'custom' | 'mapping' | 'settings';
 export interface PracticeSettings {
   sound: boolean;
   targetHint: boolean;
+  fnPreview: boolean;
   legendMode: LegendMode;
   colorway: Colorway;
   viewLayout: ViewLayout;
@@ -38,13 +46,21 @@ export const appStore = createStore();
 type Store = typeof appStore;
 
 export const themeModeAtom = atomWithStorage<'light' | 'dark'>('hhkb-typist:theme', 'light');
-export const settingsAtom = atomWithStorage<PracticeSettings>('hhkb-typist:settings-v2', {
+const DEFAULT_SETTINGS: PracticeSettings = {
   sound: true,
   targetHint: true,
+  fnPreview: false,
   legendMode: 'blank',
   colorway: 'charcoal',
   viewLayout: 'stack',
-});
+};
+
+const settingsStorageAtom = atomWithStorage<PracticeSettings>('hhkb-typist:settings-v2', DEFAULT_SETTINGS);
+
+export const settingsAtom = atom(
+  get => ({ ...DEFAULT_SETTINGS, ...get(settingsStorageAtom) }),
+  (_get, set, next: PracticeSettings) => set(settingsStorageAtom, next),
+);
 
 export const categoryAtom = atomWithStorage<LessonCategory>('hhkb-typist:category', 'quotes');
 export const lengthAtom = atomWithStorage<LessonLength>('hhkb-typist:length', 'short');
@@ -61,6 +77,57 @@ export const lessonAtom = atom(get => {
 
 export const sessionAtom = atom<TypingSession>(createSession(''));
 appStore.set(sessionAtom, createSession(appStore.get(lessonAtom).text));
+
+export const dipStorageAtom = atomWithStorage<DipState>('hhkb-typist:dip-v1', [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+]);
+export const dipAtom = atom(
+  get => normalizeDip(get(dipStorageAtom)),
+  (_get, set, next: DipState) => set(dipStorageAtom, next),
+);
+export const dipAutoAtom = atomWithStorage<boolean>('hhkb-typist:dip-auto-v1', true);
+export const dipMismatchAtom = atom(false);
+export type DipCalibration = {
+  step: number;
+  observations: [SlotObservation | null, SlotObservation | null, SlotObservation | null];
+};
+export const dipCalibrationAtom = atom<DipCalibration | null>(null);
+
+export function toggleDipSwitch(index: number, store: Store = appStore) {
+  const next = [...store.get(dipAtom)] as DipState;
+  next[index] = !next[index];
+  store.set(dipAtom, next);
+  store.set(dipAutoAtom, false);
+}
+
+export function startDipCalibration(store: Store = appStore) {
+  store.set(dipMismatchAtom, false);
+  store.set(dipCalibrationAtom, { step: 0, observations: [null, null, null] });
+}
+
+export function cancelDipCalibration(store: Store = appStore) {
+  store.set(dipCalibrationAtom, null);
+}
+
+export function submitDipSample(sample: SlotObservation | null, store: Store = appStore) {
+  const cal = store.get(dipCalibrationAtom);
+  if (!cal) return;
+  const observations = [...cal.observations] as DipCalibration['observations'];
+  observations[cal.step] = sample;
+  if (cal.step < 2) {
+    store.set(dipCalibrationAtom, { step: cal.step + 1, observations });
+    return;
+  }
+  const inferred = inferDipFromCalibration(store.get(dipAtom), observations, detectOsPlatform());
+  store.set(dipAtom, inferred);
+  store.set(dipAutoAtom, true);
+  store.set(dipCalibrationAtom, null);
+}
 
 export const nowAtom = atom(0);
 export const metricsAtom = atom(get => {
@@ -123,7 +190,7 @@ export function releaseHighlight(store: Store, code: string) {
   refreshHighlights(store);
 }
 
-export function clearHighlights(store: Store) {
+export function clearHighlights(store: Store = appStore) {
   heldKeys.clear();
   refreshHighlights(store);
 }
@@ -132,11 +199,12 @@ export function updateMappingProfile(store: Store, next: MappingProfile) {
   store.set(mappingProfileAtom, next);
 }
 
-export function getOverrides(store: Store) {
+export function getOverrides(store: Store = appStore) {
   return getEffectiveOverrides(store.get(mappingProfileAtom));
 }
 
 export function restartSession(store: Store = appStore) {
+  store.set(nowAtom, 0);
   store.set(sessionAtom, createSession(store.get(lessonAtom).text));
   store.set(lastErrorKeyAtom, null);
   store.set(lastResultIsPbAtom, false);
@@ -145,6 +213,7 @@ export function restartSession(store: Store = appStore) {
 export function nextLesson(store: Store = appStore) {
   store.set(selectedCustomAtom, null);
   store.set(lessonRefreshAtom, count => count + 1);
+  store.set(nowAtom, 0);
   store.set(sessionAtom, createSession(store.get(lessonAtom).text));
   store.set(lastErrorKeyAtom, null);
   store.set(lastResultIsPbAtom, false);

@@ -28,7 +28,6 @@ export function Header() {
               无刻 · 60
             </Tag>
           </div>
-          <span className="brand-subtitle">Happy Hacking Keyboard 指法练习室</span>
         </div>
       </div>
 

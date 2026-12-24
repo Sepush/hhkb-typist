@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { Plus, RefreshCw, Trash2, X } from 'lucide-react';
-import { Banner, Button, Modal, Select, SegmentedControl, Tag } from '@pika-lab/react';
+import { Banner, Button, Modal, ScrollArea, Select, SegmentedControl, Tag } from '@pika-lab/react';
 import {
   MAPPING_PRESET_OPTIONS,
   fetchBrowserLayoutMap,
@@ -101,24 +101,18 @@ export function MappingModal() {
               setNotice(null);
             }}
           />
-          <p className="field-hint">
-            默认「自动检测」无需手动设置：每次按键都会对比物理键位（code）与系统实际输出（key），自动学习改键软件、macOS
-            修饰键映射或系统布局。
-          </p>
         </div>
 
         <Banner
           showIcon
           title={
             profile.preset === 'auto'
-              ? `当前字符布局：${profile.layoutName}`
-              : `正在使用预设：${MAPPING_PRESET_OPTIONS.find(o => o.value === profile.preset)?.label}`
+              ? `字符布局：${profile.layoutName}`
+              : `预设：${MAPPING_PRESET_OPTIONS.find(o => o.value === profile.preset)?.label}`
           }
           type={isAuto ? 'info' : 'warning'}
         >
-          {isAuto
-            ? `已学习 ${learnedEntries.length} 项自定义重映射。下方「实时按键」可用来测试 Caps Lock、Control、Option、Command。`
-            : '手动预设生效期间不会自动改写映射，切回「自动检测」即可恢复已学习的记录。'}
+          {isAuto ? `已学习 ${learnedEntries.length} 项改键` : '手动预设生效中'}
         </Banner>
 
         <div className="event-monitor-card">
@@ -138,7 +132,7 @@ export function MappingModal() {
 
         <div className="field-group">
           <div className="field-row-between">
-            <label className="field-label">已学习到的键位重映射</label>
+            <label className="field-label">已学习映射</label>
             {learnedEntries.length > 0 && (
               <Button
                 icon={<Trash2 aria-hidden="true" />}
@@ -146,41 +140,41 @@ export function MappingModal() {
                 size="tiny"
                 text
               >
-                清空学习记录
+                清空
               </Button>
             )}
           </div>
           {learnedEntries.length === 0 ? (
-            <div className="empty-remap-box">
-              暂无自定义改键。若你把 Caps Lock 改成了 Control 或 Esc，按一下它就会出现在这里。
-            </div>
+            <div className="empty-remap">暂无改键记录</div>
           ) : (
-            <div className="remap-list">
-              {learnedEntries.map(([from, to]) => (
-                <div className="remap-item" key={from}>
-                  <code>{from}</code>
-                  <span className="remap-arrow">→</span>
-                  <strong>{semanticLabel(to)}</strong>
-                  <Button
-                    aria-label={`移除 ${from} 映射`}
-                    circle
-                    quaternary
-                    size="tiny"
-                    icon={<X aria-hidden="true" />}
-                    onClick={() => {
-                      const nextLearned = { ...profile.learned };
-                      delete nextLearned[from];
-                      appStore.set(mappingProfileAtom, { ...profile, learned: nextLearned });
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
+            <ScrollArea aria-label="已学习映射" className="modal-list-scroll" size="small">
+              <div className="remap-list">
+                {learnedEntries.map(([from, to]) => (
+                  <div className="remap-item" key={from}>
+                    <code>{from}</code>
+                    <span className="remap-arrow">→</span>
+                    <strong>{semanticLabel(to)}</strong>
+                    <Button
+                      aria-label={`移除 ${from} 映射`}
+                      circle
+                      quaternary
+                      size="tiny"
+                      icon={<X aria-hidden="true" />}
+                      onClick={() => {
+                        const nextLearned = { ...profile.learned };
+                        delete nextLearned[from];
+                        appStore.set(mappingProfileAtom, { ...profile, learned: nextLearned });
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
+            </ScrollArea>
           )}
         </div>
 
         <div className={`manual-remap-box ${isAuto ? '' : 'is-disabled'}`}>
-          <label className="field-label">手动添加映射（切换至自动检测可编辑）</label>
+          <label className="field-label">手动映射</label>
           <div className="manual-remap-row">
             <Select
               aria-label="物理按键"
@@ -223,7 +217,7 @@ export function MappingModal() {
             size="small"
             secondary
           >
-            重新读取系统布局
+            重读系统布局
           </Button>
           {notice && <span className="inline-notice">{notice}</span>}
         </div>

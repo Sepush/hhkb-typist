@@ -18,4 +18,11 @@ describe('lesson builder', () => {
     const second = buildLesson('quotes', 'short', first.text, () => 0);
     expect(second.text).not.toBe(first.text);
   });
+
+  it('produces a large stream of distinct random lessons across procedural categories', () => {
+    for (const category of ['words', 'numbers', 'hhkb', 'symbols'] as const) {
+      const texts = new Set(Array.from({ length: 30 }, () => buildLesson(category, 'short').text));
+      expect(texts.size).toBeGreaterThanOrEqual(25);
+    }
+  });
 });

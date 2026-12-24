@@ -1,18 +1,23 @@
 import { useEffect } from 'react';
 import { useAtomValue } from 'jotai';
 import {
-  getEffectiveOverrides,
   fetchBrowserLayoutMap,
+  getEffectiveOverrides,
   learnFromKeyEvent,
   mergeBrowserLayout,
 } from '../lib/mapping';
 import { resolvePressedHighlight, type KeySpec } from '../lib/keyboard';
+import { getLeftSlotRoles, getTopRightAction, isTopRightMismatch } from '../lib/dip';
 import { soundPlayer } from '../lib/sound';
 import {
-  activeModalAtom,
   activeHighlightAtom,
+  activeModalAtom,
   appStore,
+  cancelDipCalibration,
   clearHighlights,
+  dipAtom,
+  dipMismatchAtom,
+  dipCalibrationAtom,
   getOverrides,
   lastErrorKeyAtom,
   mappingProfileAtom,
@@ -24,6 +29,7 @@ import {
   restartSession,
   sessionAtom,
   settingsAtom,
+  submitDipSample,
   typeCharacter,
 } from '../state/store';
 
@@ -78,6 +84,20 @@ export function usePracticeKeyboard() {
       const displayKey = event.key === ' ' ? 'Space' : event.key;
       pressHighlight(appStore, event.code || event.key, resolution, displayKey, { repeat: event.repeat });
 
+      const calibration = appStore.get(dipCalibrationAtom);
+      if (calibration) {
+        if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
+          event.preventDefault();
+        }
+        if (event.key === 'Escape') {
+          if (!event.repeat) cancelDipCalibration();
+          return;
+        }
+        if (event.repeat || event.key === 'Shift') return;
+        submitDipSample({ code: event.code, key: event.key });
+        return;
+      }
+
       if (appStore.get(settingsAtom).sound && !event.repeat) {
         const kind = resolution.fnActive
           ? 'mod'
@@ -87,6 +107,10 @@ export function usePracticeKeyboard() {
               ? 'alpha'
               : 'mod';
         soundPlayer.down(kind);
+      }
+
+      if (isTopRightMismatch(appStore.get(dipAtom), event)) {
+        appStore.set(dipMismatchAtom, true);
       }
 
       if (appStore.get(activeModalAtom) !== 'none' || isEditableTarget(event.target)) {
@@ -100,12 +124,12 @@ export function usePracticeKeyboard() {
 
       if (event.key === 'Tab') {
         event.preventDefault();
-        if (!event.repeat) restartSession(appStore);
+        if (!event.repeat) restartSession();
         return;
       }
       if (event.key === 'Escape') {
         event.preventDefault();
-        if (!event.repeat) restartSession(appStore);
+        if (!event.repeat) restartSession();
         return;
       }
       if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) {
@@ -113,14 +137,14 @@ export function usePracticeKeyboard() {
       }
       if (event.key === 'Backspace') {
         event.preventDefault();
-        practiceBackspace(appStore);
+        practiceBackspace();
         return;
       }
       if (event.key === 'Enter') {
         const session = appStore.get(sessionAtom);
         if (session.status === 'finished') {
           event.preventDefault();
-          nextLesson(appStore);
+          nextLesson();
         }
         return;
       }
@@ -148,7 +172,7 @@ export function usePracticeKeyboard() {
       }
     };
 
-    const onBlur = () => clearHighlights(appStore);
+    const onBlur = () => clearHighlights();
 
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
@@ -166,15 +190,38 @@ export function triggerVirtualKey(key: KeySpec) {
   const code = key.code;
   const active = appStore.get(activeHighlightAtom);
   const shiftHeld = active.primaryCodes.includes('ShiftLeft') || active.primaryCodes.includes('ShiftRight');
-  const overrides = getOverrides(appStore);
-  const resolution = resolvePressedHighlight({ code, key: key.legend }, overrides);
-  pressHighlight(appStore, `virtual-${key.id}`, resolution, key.legend || 'Space');
-  window.setTimeout(() => releaseHighlight(appStore, `virtual-${key.id}`), 160);
+  const dip = appStore.get(dipAtom);
+  const overrides = getOverrides();
 
-  if (appStore.get(activeModalAtom) !== 'none') return;
+  let effectiveKeyLabel = key.legend;
+  if (key.id === 'Backspace') {
+    effectiveKeyLabel = getTopRightAction(dip) === 'backspace' ? 'Backspace' : 'Delete';
+  }
+  if (key.id === 'AltLeft') {
+    const role = getLeftSlotRoles(dip).outer;
+    effectiveKeyLabel = role === 'fn' ? 'Fn' : role === 'alt' ? 'Alt' : 'Meta';
+  }
+  if (key.id === 'MetaLeft') {
+    const role = getLeftSlotRoles(dip).inner;
+    effectiveKeyLabel = role === 'fn' ? 'Fn' : role === 'alt' ? 'Alt' : 'Meta';
+  }
 
-  if (key.code === 'Backspace') {
-    practiceBackspace(appStore);
+  const resolution = resolvePressedHighlight({ code, key: effectiveKeyLabel }, overrides);
+  const leftFnActive =
+    (getLeftSlotRoles(dip).outer === 'fn' && key.id === 'AltLeft') ||
+    (getLeftSlotRoles(dip).inner === 'fn' && key.id === 'MetaLeft');
+  const finalResolution =
+    leftFnActive || effectiveKeyLabel === 'Fn'
+      ? { primaryCodes: [key.code === 'HHKB_Fn' ? 'HHKB_Fn' : key.code], mappedCodes: [], fnActive: true }
+      : resolution;
+
+  pressHighlight(appStore, `virtual-${key.id}`, finalResolution, key.legend || 'Space');
+  window.setTimeout(() => releaseHighlight(appStore, `virtual-${key.id}`), 180);
+
+  if (appStore.get(activeModalAtom) !== 'none' || appStore.get(dipCalibrationAtom)) return;
+
+  if (key.id === 'Backspace') {
+    if (effectiveKeyLabel === 'Backspace') practiceBackspace();
     return;
   }
   if (key.code === 'Space') {
@@ -182,8 +229,7 @@ export function triggerVirtualKey(key: KeySpec) {
     return;
   }
   if (key.kind === 'alpha') {
-    const letter = shiftHeld ? key.legend : key.legend.toLowerCase();
-    typeCharacter(letter, Date.now());
+    typeCharacter(shiftHeld ? key.legend : key.legend.toLowerCase(), Date.now());
     return;
   }
   if (key.code.startsWith('Digit')) {
@@ -211,5 +257,3 @@ function shiftedSymbol(base: string): string | undefined {
   };
   return table[base];
 }
-
-export { getOverrides };

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { Clock } from 'lucide-react';
-import { Button, Input, Modal, Tag } from '@pika-lab/react';
+import { Button, Input, Modal, ScrollArea } from '@pika-lab/react';
 import { normalizePassage } from '../lib/typing';
 import { activeModalAtom, applyCustomPassage, customPassagesAtom, selectedCustomAtom } from '../state/store';
 
@@ -36,10 +36,10 @@ function CustomModalContent({ show }: { show: boolean }) {
         </>
       }
       className="app-modal custom-modal"
-      footer={`规范化后 ${Array.from(clean).length} 个字符 · 多余空白与换行会自动合并为单个空格`}
+      footer={`${Array.from(clean).length} 字符`}
       preset="card"
       show={show}
-      title="自定义练习文本"
+      title="自定义文本"
       onUpdateShow={open => setModal(open ? 'custom' : 'none')}
     >
       <div className="modal-stack">
@@ -48,8 +48,7 @@ function CustomModalContent({ show }: { show: boolean }) {
           autosize={{ minRows: 5, maxRows: 10 }}
           clearable
           maxLength={2000}
-          placeholder="粘贴或输入你想练习的代码、句子或段落…"
-          showCount
+          placeholder="粘贴或输入要练习的文本…"
           type="textarea"
           value={draft}
           onUpdateValue={setDraft}
@@ -58,19 +57,18 @@ function CustomModalContent({ show }: { show: boolean }) {
         {customPassages.length > 0 && (
           <div className="recent-custom">
             <div className="recent-custom-header">
-              <Clock size={14} aria-hidden="true" />
-              <span>最近使用（点击直接练习）</span>
+              <Clock size={13} aria-hidden="true" />
+              <span>最近</span>
             </div>
-            <div className="recent-custom-list">
-              {customPassages.map(item => (
-                <button className="recent-custom-item" key={item} onClick={() => apply(item)} type="button">
-                  <span className="recent-custom-preview">{item.slice(0, 96)}</span>
-                  <Tag size="tiny" bordered={false}>
-                    {Array.from(item).length}
-                  </Tag>
-                </button>
-              ))}
-            </div>
+            <ScrollArea aria-label="最近自定义文本" className="modal-list-scroll" size="small">
+              <div className="recent-custom-list">
+                {customPassages.map(item => (
+                  <button className="recent-custom-item" key={item} onClick={() => apply(item)} type="button">
+                    {item.slice(0, 90)}
+                  </button>
+                ))}
+              </div>
+            </ScrollArea>
           </div>
         )}
       </div>

@@ -1,22 +1,37 @@
 import { useMemo } from 'react';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
-import { ArrowUpRight, Radio } from 'lucide-react';
-import { SegmentedControl, Switch, Tag, Tooltip } from '@pika-lab/react';
-import { HHKB_ROWS, getTargetPhysicalCodes, type KeySpec } from '../lib/keyboard';
+import { ScanLine } from 'lucide-react';
+import { Button, Kbd, ScrollArea, SegmentedControl, Switch, Tooltip } from '@pika-lab/react';
+import { HHKB_ROWS, getKeyTooltip, getTargetPhysicalCodes, type KeySpec } from '../lib/keyboard';
+import { getCharMapForHints, getEffectiveOverrides } from '../lib/mapping';
 import {
-  getCharMapForHints,
-  getEffectiveOverrides,
-  MAPPING_PRESET_OPTIONS,
-  semanticLabel,
-} from '../lib/mapping';
+  DIP_SWITCH_INFO,
+  getDipMode,
+  getDipModeShortLabel,
+  getEffectivePrintedLegend,
+  getLeftSlotRoles,
+  getTopRightAction,
+  setDipMode,
+  type DipMode,
+  type DipState,
+} from '../lib/dip';
 import {
   activeHighlightAtom,
   activeModalAtom,
+  appStore,
+  cancelDipCalibration,
+  dipAtom,
+  dipAutoAtom,
+  dipCalibrationAtom,
+  dipMismatchAtom,
   lastErrorKeyAtom,
   lastKeyAtom,
   mappingProfileAtom,
   sessionAtom,
   settingsAtom,
+  startDipCalibration,
+  submitDipSample,
+  toggleDipSwitch,
   type Colorway,
   type LegendMode,
 } from '../state/store';
@@ -28,6 +43,12 @@ const LEGEND_OPTIONS: { label: string; value: LegendMode }[] = [
   { label: '全刻', value: 'full' },
 ];
 
+const CALIBRATION_STEPS = [
+  { keyId: 'AltLeft', prompt: '按左下最外侧键' },
+  { keyId: 'MetaLeft', prompt: '按左下内侧 ◇ 位置' },
+  { keyId: 'Backspace', prompt: '按 Enter 上方删除键' },
+];
+
 export function HhkbKeyboard() {
   const [settings, setSettings] = useAtom(settingsAtom);
   const activeHighlight = useAtomValue(activeHighlightAtom);
@@ -35,48 +56,46 @@ export function HhkbKeyboard() {
   const lastKey = useAtomValue(lastKeyAtom);
   const profile = useAtomValue(mappingProfileAtom);
   const session = useAtomValue(sessionAtom);
+  const dip = useAtomValue(dipAtom);
+  const dipAuto = useAtomValue(dipAutoAtom);
+  const dipMismatch = useAtomValue(dipMismatchAtom);
+  const calibration = useAtomValue(dipCalibrationAtom);
   const setModal = useSetAtom(activeModalAtom);
 
   const overrides = useMemo(() => getEffectiveOverrides(profile), [profile]);
   const charMap = useMemo(() => getCharMapForHints(profile), [profile]);
-
   const targetChars = useMemo(() => Array.from(session.target), [session.target]);
   const nextChar = session.status !== 'finished' ? targetChars[session.typed.length] : undefined;
   const targetCodes = useMemo(
-    () => (settings.targetHint && nextChar ? getTargetPhysicalCodes(nextChar, charMap, overrides) : []),
-    [settings.targetHint, nextChar, charMap, overrides],
+    () =>
+      settings.targetHint && nextChar && !calibration
+        ? getTargetPhysicalCodes(nextChar, charMap, overrides)
+        : [],
+    [settings.targetHint, nextChar, charMap, overrides, calibration],
   );
 
   const primarySet = useMemo(() => new Set(activeHighlight.primaryCodes), [activeHighlight.primaryCodes]);
   const mappedSet = useMemo(() => new Set(activeHighlight.mappedCodes), [activeHighlight.mappedCodes]);
   const targetSet = useMemo(() => new Set(targetCodes), [targetCodes]);
-  const overrideEntries = Object.entries(overrides);
-  const presetLabel = MAPPING_PRESET_OPTIONS.find(item => item.value === profile.preset)?.label;
+  const fnModeActive = settings.fnPreview || activeHighlight.fnActive;
+  const leftRoles = getLeftSlotRoles(dip);
+  const topRightAction = getTopRightAction(dip);
 
-  const modeTitle =
-    profile.preset === 'auto'
-      ? `自动检测 · ${profile.layoutName}`
-      : profile.preset === 'default'
-        ? `标准默认 · ${profile.layoutName}`
-        : `${presetLabel} · 手动预设`;
-
-  const handleVirtualClick = (key: KeySpec) => {
-    triggerVirtualKey(key);
-    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  const cycleDipMode = () => {
+    const order: Exclude<DipMode, 'invalid'>[] = ['hhk', 'win', 'mac'];
+    const current = getDipMode(dip);
+    const next = order[(order.indexOf(current as Exclude<DipMode, 'invalid'>) + 1) % order.length] ?? 'hhk';
+    appStore.set(dipAtom, setDipMode(dip, next));
+    appStore.set(dipAutoAtom, false);
   };
 
   return (
-    <section className="keyboard-panel" aria-label="HHKB 键盘">
-      <div className="keyboard-header">
-        <div className="panel-heading">
-          <span className="section-index">03</span>
-          <h2>HHKB 键盘</h2>
-          <span className="panel-tag">60-KEY</span>
-        </div>
-
-        <div className="keyboard-controls">
+    <section className="kb-section" aria-label="HHKB 键盘">
+      <div className="kb-header">
+        <h2>HHKB 键盘</h2>
+        <div className="kb-controls">
           <SegmentedControl
-            aria-label="键帽刻字显示"
+            aria-label="键帽刻字"
             itemWidth="content"
             options={LEGEND_OPTIONS}
             size="small"
@@ -86,29 +105,37 @@ export function HhkbKeyboard() {
               if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
             }}
           />
-
-          <label className="hint-switch">
+          <label className="switch-inline" title="预览右下 Fn 组合功能层">
             <Switch
+              aria-label="Fn 层预览"
+              size="small"
+              value={settings.fnPreview}
+              onUpdateValue={value => setSettings({ ...settings, fnPreview: Boolean(value) })}
+            />
+            <span>Fn 层</span>
+          </label>
+          <label className="switch-inline" title="提示下一个目标字符的位置">
+            <Switch
+              aria-label="下一键提示"
               size="small"
               value={settings.targetHint}
               onUpdateValue={value => setSettings({ ...settings, targetHint: Boolean(value) })}
             />
-            <span>下一键提示</span>
+            <span>提示</span>
           </label>
-
-          <div className="colorway-switch" role="group" aria-label="键盘外壳配色">
-            <Tooltip content="墨灰 Charcoal">
+          <div className="colorway-switch" role="group" aria-label="外壳配色">
+            <Tooltip content="墨灰">
               <button
-                aria-label="墨灰 Charcoal 配色"
+                aria-label="墨灰配色"
                 aria-pressed={settings.colorway === 'charcoal'}
                 className={`swatch swatch-charcoal ${settings.colorway === 'charcoal' ? 'is-active' : ''}`}
                 onClick={() => setSettings({ ...settings, colorway: 'charcoal' as Colorway })}
                 type="button"
               />
             </Tooltip>
-            <Tooltip content="象牙白 Ivory">
+            <Tooltip content="象牙白">
               <button
-                aria-label="象牙白 Ivory 配色"
+                aria-label="象牙白配色"
                 aria-pressed={settings.colorway === 'ivory'}
                 className={`swatch swatch-ivory ${settings.colorway === 'ivory' ? 'is-active' : ''}`}
                 onClick={() => setSettings({ ...settings, colorway: 'ivory' as Colorway })}
@@ -119,174 +146,275 @@ export function HhkbKeyboard() {
         </div>
       </div>
 
-      <div className="mapping-bar">
-        <button className="mapping-status" onClick={() => setModal('mapping')} type="button">
-          <span
-            className={`status-dot ${overrideEntries.length > 0 || (profile.preset !== 'auto' && profile.preset !== 'default') ? 'is-amber' : 'is-green'}`}
-          />
-          <Radio size={14} aria-hidden="true" className="mapping-radio-icon" />
-          <span className="mapping-mode-title">{modeTitle}</span>
-          {overrideEntries.length > 0 && (
-            <span className="mapping-chips">
-              {overrideEntries.slice(0, 3).map(([from, to]) => (
-                <Tag key={from} size="tiny" type="warning" bordered={false}>
-                  {shortCode(from)} → {semanticLabel(to)}
-                </Tag>
-              ))}
-              {overrideEntries.length > 3 && (
-                <span className="more-remaps">+{overrideEntries.length - 3}</span>
-              )}
-            </span>
-          )}
-          <ArrowUpRight size={13} aria-hidden="true" className="mapping-open-icon" />
-        </button>
+      <div className="kb-meta">
+        {calibration ? (
+          <div className="calibration-bar">
+            <span className="cal-step">{calibration.step + 1}/3</span>
+            <strong>{CALIBRATION_STEPS[calibration.step].prompt}</strong>
+            <Button onClick={() => submitDipSample(null)} size="tiny" text>
+              无反应
+            </Button>
+            <Button onClick={() => cancelDipCalibration()} size="tiny" text>
+              取消
+            </Button>
+          </div>
+        ) : (
+          <button
+            className="mapping-link"
+            onClick={() => setModal('mapping')}
+            title="查看字符布局与系统改键映射"
+            type="button"
+          >
+            <span className={`status-dot ${Object.keys(overrides).length > 0 ? 'is-amber' : 'is-green'}`} />
+            <span>{profile.layoutName}</span>
+            {Object.keys(overrides).length > 0 && (
+              <span className="remap-count">+{Object.keys(overrides).length} 映射</span>
+            )}
+          </button>
+        )}
 
-        <div className="live-key-monitor" aria-live="off">
-          <span className="monitor-label">实时按键</span>
-          {lastKey ? (
+        <div className="live-key" aria-live="off">
+          {lastKey && (
             <>
-              <code className="monitor-code">{lastKey.code}</code>
-              <span className="monitor-arrow">→</span>
-              <strong className="monitor-key">{lastKey.key}</strong>
+              <span className="live-code">{lastKey.code}</span>
+              <span className="live-arrow">→</span>
+              <Kbd size="small">{lastKey.key}</Kbd>
             </>
-          ) : (
-            <span className="monitor-placeholder">敲击键盘查看 code / key</span>
           )}
         </div>
       </div>
 
-      <div className={`keyboard-stage ${activeHighlight.fnActive ? 'is-fn-active' : ''}`}>
-        <div className="deskmat">
-          <div className={`hhkb-case colorway-${settings.colorway}`}>
-            <div className="case-bezel-top" aria-hidden="true">
-              <span className="case-model">PFU · Happy Hacking Keyboard</span>
-              <span className="case-leds">
-                <i className={session.status === 'running' ? 'led-on' : ''} />
-                <i className={activeHighlight.fnActive ? 'led-amber' : ''} />
-              </span>
-            </div>
+      {fnModeActive && (
+        <div className="fn-quickbar" aria-label="Fn 常用组合">
+          <span className="fn-combo">
+            <Kbd keys={['Fn', '[']} size="small" /> 上
+          </span>
+          <span className="fn-combo">
+            <Kbd keys={['Fn', ';']} size="small" /> 左
+          </span>
+          <span className="fn-combo">
+            <Kbd keys={['Fn', "'"]} size="small" /> 右
+          </span>
+          <span className="fn-combo">
+            <Kbd keys={['Fn', '/']} size="small" /> 下
+          </span>
+        </div>
+      )}
 
-            <div className="kb-rows">
-              {HHKB_ROWS.map((row, rowIndex) => (
-                <div className="kb-row" key={rowIndex}>
-                  {row.map((key, colIndex) => {
-                    if (!key) {
-                      return (
-                        <div
-                          className="kb-blocker-slot"
-                          key={`spacer-${rowIndex}-${colIndex}`}
-                          aria-hidden="true"
-                        >
-                          <span className="kb-blocker-step" />
-                        </div>
-                      );
-                    }
-                    const isPressed =
-                      primarySet.has(key.code) || (key.id === 'HHKB_Fn' && activeHighlight.fnActive);
-                    const isMapped = mappedSet.has(key.code) && !isPressed;
-                    const isTarget = targetSet.has(key.code);
-                    const isError = lastError?.code === key.code;
-                    const isFnTarget = activeHighlight.fnActive && Boolean(key.fnLegend);
+      <ScrollArea
+        className="kb-case-scroll"
+        contentClassName="kb-case-scroll-content"
+        orientation="horizontal"
+        size="small"
+      >
+        <div className={`hhkb-case colorway-${settings.colorway}`}>
+          <div className="case-bezel-top" aria-hidden="true">
+            <span className="case-model">HHKB Professional</span>
+            <span className="case-leds">
+              <i className={session.status === 'running' ? 'led-on' : ''} />
+              <i className={fnModeActive ? 'led-amber' : ''} />
+            </span>
+          </div>
 
-                    const classes = [
-                      'keycap',
-                      `kind-${key.kind}`,
-                      isPressed ? 'is-pressed' : '',
-                      isMapped ? 'is-mapped' : '',
-                      isTarget && !isPressed ? 'is-target' : '',
-                      isError ? 'is-error' : '',
-                      key.homeBump ? 'has-home' : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' ');
-
+          <div className="kb-rows">
+            {HHKB_ROWS.map((row, rowIndex) => (
+              <div className="kb-row" key={rowIndex}>
+                {row.map((key, colIndex) => {
+                  if (!key) {
                     return (
-                      <div className="key-slot" key={key.id} style={{ width: `${(key.w / 15) * 100}%` }}>
-                        <button
-                          aria-label={key.sub ? `${key.legend} ${key.sub}` : key.legend || key.code}
-                          className={classes}
-                          onClick={() => handleVirtualClick(key)}
-                          title={`${key.code} · ${key.legend || 'Space'}`}
-                          type="button"
-                        >
-                          <span className="keycap-face">
-                            {settings.legendMode === 'full' && (
-                              <span className="legend-full">
-                                {key.shift && key.shift !== key.legend && (
-                                  <span className="legend-shift">{key.shift}</span>
-                                )}
-                                {key.legend && <span className="legend-base">{key.legend}</span>}
-                                {key.sub && <span className="legend-sub">{key.sub}</span>}
-                              </span>
-                            )}
-
-                            {settings.legendMode === 'subtle' && key.legend && (
-                              <span className="legend-subtle">{key.legend}</span>
-                            )}
-
-                            {key.homeBump && <span className="home-bump" aria-hidden="true" />}
-                            {settings.legendMode !== 'blank' && key.fnLegend && key.fnLegend.length <= 3 && (
-                              <span className="legend-fn">{key.fnLegend}</span>
-                            )}
-
-                            {isFnTarget && <span className="fn-bubble">{key.fnLegend}</span>}
-                            {isTarget && !isPressed && settings.legendMode === 'blank' && (
-                              <span className="target-dot" aria-hidden="true" />
-                            )}
-                          </span>
-                        </button>
+                      <div className="kb-blocker-slot" key={`sp-${rowIndex}-${colIndex}`} aria-hidden="true">
+                        <span className="kb-blocker-step" />
                       </div>
                     );
-                  })}
-                </div>
-              ))}
-            </div>
+                  }
+
+                  const isLeftFnSlot =
+                    (key.id === 'AltLeft' && leftRoles.outer === 'fn') ||
+                    (key.id === 'MetaLeft' && leftRoles.inner === 'fn');
+                  const isFnMaster = key.id === 'HHKB_Fn' || isLeftFnSlot;
+                  const isPressed =
+                    primarySet.has(key.code) || (fnModeActive && isFnMaster && activeHighlight.fnActive);
+                  const isMapped = mappedSet.has(key.code) && !isPressed;
+                  const isTarget = targetSet.has(key.code);
+                  const isError = lastError?.code === key.code;
+                  const printed = getEffectivePrintedLegend(key.id, key.legend, key.sub, dip);
+                  const calibrationKeyId = calibration ? CALIBRATION_STEPS[calibration.step].keyId : null;
+                  const isCalibrationTarget = calibrationKeyId === key.id;
+
+                  const classes = [
+                    'keycap',
+                    `kind-${key.kind}`,
+                    isPressed ? 'is-pressed' : '',
+                    isMapped ? 'is-mapped' : '',
+                    isTarget && !isPressed ? 'is-target' : '',
+                    isError ? 'is-error' : '',
+                    fnModeActive && !key.fn && !isFnMaster ? 'is-fn-dim' : '',
+                    isCalibrationTarget ? 'is-calibration-target' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ');
+
+                  const ariaLabel = printed.legend || key.legend || key.code;
+
+                  return (
+                    <div className="key-slot" key={key.id} style={{ width: `${(key.w / 15) * 100}%` }}>
+                      <button
+                        aria-label={ariaLabel}
+                        className={classes}
+                        onClick={() => {
+                          triggerVirtualKey(key);
+                          if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+                        }}
+                        title={getTooltipForSlot(key, printed.legend, dip, topRightAction)}
+                        type="button"
+                      >
+                        <span className="keycap-face">
+                          {fnModeActive ? (
+                            isFnMaster ? (
+                              <span className="fn-label fn-group-system is-master">Fn</span>
+                            ) : key.fn ? (
+                              <span className={`fn-label fn-group-${key.fn.group}`}>{key.fn.label}</span>
+                            ) : (
+                              <span className="fn-ghost">{printed.legend}</span>
+                            )
+                          ) : (
+                            <>
+                              {settings.legendMode === 'full' && (
+                                <span className="legend-stack">
+                                  {key.shift && key.shift !== printed.legend && (
+                                    <span className="legend-shift">{key.shift}</span>
+                                  )}
+                                  {printed.legend && (
+                                    <span
+                                      className={`legend-base ${printed.legend.length > 4 ? 'is-long' : ''}`}
+                                    >
+                                      {printed.legend}
+                                    </span>
+                                  )}
+                                  {printed.sub && <span className="legend-sub">{printed.sub}</span>}
+                                </span>
+                              )}
+                              {settings.legendMode === 'subtle' && printed.legend && (
+                                <span
+                                  className={`legend-subtle ${printed.legend.length > 4 ? 'is-long' : ''}`}
+                                >
+                                  {printed.legend}
+                                </span>
+                              )}
+                              {key.homeBump && <span className="home-bump" aria-hidden="true" />}
+                            </>
+                          )}
+
+                          {isTarget && !isPressed && !fnModeActive && settings.legendMode === 'blank' && (
+                            <span className="target-dot" aria-hidden="true" />
+                          )}
+                        </span>
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
           </div>
         </div>
-      </div>
+      </ScrollArea>
 
-      <div className="keyboard-footer">
+      <div className="kb-bottom">
         <div className="legend-dots">
           <span>
             <i className="dot dot-pressed" />
-            按下 / 点击
+            按下
           </span>
           <span>
             <i className="dot dot-target" />
-            下一键位置
+            提示
           </span>
           <span>
             <i className="dot dot-mapped" />
-            映射目标
+            映射
           </span>
           <span>
             <i className="dot dot-error" />
-            错误按键
+            错误
           </span>
         </div>
-        <div className="footer-tips">
-          <span>也可点击键帽模拟输入</span>
-          <span className="tip-sep">·</span>
+
+        <div className="kb-shortcuts">
           <span>
-            FN 层方向键：Fn + <code>;</code> <code>&apos;</code> <code>[</code> <code>/</code>
+            <Kbd size="small">Tab</Kbd> 重练
           </span>
+          <span>
+            <Kbd size="small">Esc</Kbd> 重置
+          </span>
+        </div>
+
+        <div className={`dip-unit ${dipAuto ? 'is-auto' : 'is-manual'}`}>
+          <Tooltip content="点击切换 HHK / Win / Mac 模式（SW1 / SW2）">
+            <button className={`dip-mode-badge mode-${getDipMode(dip)}`} onClick={cycleDipMode} type="button">
+              {getDipModeShortLabel(dip)}
+            </button>
+          </Tooltip>
+
+          <div className="dip-bank" role="group" aria-label="DIP 拨码开关">
+            <span className="dip-on-mark" aria-hidden="true">
+              ON
+            </span>
+            {DIP_SWITCH_INFO.map(item => {
+              const isOn = dip[item.index];
+              const bypassed = item.index === 2 && getDipMode(dip) === 'mac';
+              return (
+                <button
+                  aria-checked={isOn}
+                  aria-label={item.label}
+                  className={`dip-switch ${isOn ? 'is-on' : 'is-off'} ${bypassed ? 'is-bypassed' : ''}`}
+                  key={item.label}
+                  onClick={() => toggleDipSwitch(item.index)}
+                  role="switch"
+                  title={`${item.label} · ${bypassed ? 'Mac 模式下忽略 SW3' : isOn ? item.onTip : item.offTip}`}
+                  type="button"
+                >
+                  <span className="dip-slot" aria-hidden="true">
+                    <span className="dip-lever" />
+                  </span>
+                  <span className="dip-num" aria-hidden="true">
+                    {item.index + 1}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <Tooltip content="按键识别 DIP 开关档位">
+            <button
+              aria-label="自动识别 DIP 开关"
+              className={`dip-detect-btn ${dipMismatch ? 'has-mismatch' : ''}`}
+              onClick={() => startDipCalibration()}
+              type="button"
+            >
+              <ScanLine size={14} aria-hidden="true" />
+              <span>识别</span>
+              {dipMismatch && <i className="dip-notice-dot" />}
+            </button>
+          </Tooltip>
         </div>
       </div>
     </section>
   );
 }
 
-function shortCode(code: string): string {
-  const map: Record<string, string> = {
-    ControlLeft: '左 Ctrl',
-    ControlRight: '右 Ctrl',
-    AltLeft: '左 Alt',
-    AltRight: '右 Alt',
-    MetaLeft: '左 ⌘',
-    MetaRight: '右 ⌘',
-    CapsLock: 'Caps',
-    ShiftLeft: '左 Shift',
-    ShiftRight: '右 Shift',
-  };
-  return map[code] ?? code;
+function getTooltipForSlot(
+  key: KeySpec,
+  currentLegend: string,
+  dip: DipState,
+  topRightAction: 'backspace' | 'delete',
+): string {
+  if (key.id === 'Backspace') {
+    return `Delete / Backspace 槽位 · 当前 DIP 生效：${topRightAction === 'backspace' ? 'Backspace 退格' : 'Delete 前向删除'}\n按此物理键直接验证 DIP SW3 / 模式`;
+  }
+  const printed = getEffectivePrintedLegend(key.id, key.legend, key.sub, dip);
+  if (printed.legend !== key.legend) {
+    const base = `${key.id} · 当前功能：${currentLegend}`;
+    return key.fn ? `${base}\nFn 层：${key.fn.description}` : base;
+  }
+  return getKeyTooltip(key);
 }

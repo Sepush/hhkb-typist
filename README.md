@@ -4,6 +4,10 @@
 
 ## 功能亮点
 
+- **扁平自解释 UI**：无卡片套卡片、无多层边框桌垫，Pika `ScrollArea` 滚动 + Pika `Kbd` 键帽提示，自定义 Pika 主题 token（含实心按钮反白 Kbd）。
+- **HHKB DIP 拨码开关**：SW1–SW6 物理拨杆常驻展示并直接改变键位标签与行为（HHK/Win/Mac 模式、Delete/BS、左 Fn、Alt/Diamond 互换），支持 3 步按键自动校准识别。
+- **真实 1:1 几何**：`cqw` 计算 1u 正方形键帽顶面与约 2.67:1 外壳比例，无拉伸畸变。
+- **海量随机练习**：高频词随机流、名句、代码、程序化符号/数值/指法生成与最近去重。
 - **三块独立界面**：「输入内容」（实际输入流、按键轨迹、完成结算与易错键）与「待输入内容」（目标文本、逐字符反馈）互相分离，支持上下分栏 / 左右对照；下方是 1:1 还原的 HHKB 60 键无刻键盘。
 - **原版 HHKB 几何**：Home Row `Ctrl (1.75u)`、右上角 `` ` `` 与 `\`、上移的 1.5u `Delete`、右下 `Fn`、底部阶梯挡块与 `7u` 空格、`F/J` Home 定位凸点。
 - **布局映射自动检测**：实时对比 `KeyboardEvent.code` 与 `key` 自动学习系统/改键软件映射（如 Caps Lock→Control、Option↔Command），支持 `navigator.keyboard.getLayoutMap()` 与按键采样识别 QWERTY / Dvorak / Colemak。按下键时高亮物理键帽，虚线框标出映射后的目标键。

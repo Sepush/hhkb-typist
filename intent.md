@@ -19,18 +19,20 @@
    - 与输入内容面板支持「上下分栏」与「左右对照」切换。
 3. **HHKB 虚拟键盘（60-key Blank Keyboard）**
    - 严格还原 HHKB ANSI 60 键几何：15u 宽、5 行、Tab 1.5u、Control 1.75u、Enter 2.25u、左右 Shift 2.25u/1.75u、Fn 键、7u 空格与底部阶梯挡块。
-   - 默认无刻（空白键帽 + F/J Home 定位凸点），支持「无刻 / 微刻 / 全刻」切换。
-   - **布局映射自动检测**：
-     - 自动比对 `KeyboardEvent.code`（物理键位）与 `KeyboardEvent.key`（系统/改键软件输出），识别 Caps Lock↔Control、Option↔Command、修饰键改 Escape 等重映射。
-     - 结合 `navigator.keyboard.getLayoutMap()`（若浏览器支持）与字母按键采样，识别 QWERTY / Dvorak / Colemak 字符布局。
-     - 提供自动模式、常用映射预设及手动清除已学习映射；检测结果持久化到本机。
-   - 按下真实键盘任意键时，对应物理键帽立即高亮下沉；若该物理键被映射到了其他修饰键，同步提示映射关系。
-   - 可选「下一键提示」：根据目标字符和当前映射，柔和提示应按下的物理键帽（含 Shift 组合与 Fn 层方向键）。
+   - **零畸变几何**：1u 键帽顶面使用 `cqw` 容器查询单位保证 1:1 正方形比例，外壳宽度按真实 HHKB 294×110mm（约 2.67:1）比例收敛；窄屏通过 Pika `ScrollArea` 横向查看，不压扁键帽。
+   - **刻字与 Fn 层语义分离**：「无刻 / 微刻 / 全刻」只呈现真实印在键帽上的字符（带当前 DIP 生效后的功能标签）；独立的「Fn 层」预览将 Fn 功能以整键居中大字展示并按方向键/导航/媒体/F 键分组着色，按下 Fn 组合键时自动触发。
+   - **HHKB 背面 DIP 拨码开关（SW1–SW6，英文 ANSI 官方定义）**：
+     - 物理拨码排常驻展示（SW1/SW2 模式组合 HHK / Win / Mac、SW3 Delete↔Backspace、SW4 左 ◇→Fn、SW5 左 Alt↔左 ◇ 互换、SW6 Wake Up/省电）。
+     - 拨动开关立即改变虚拟键帽的实际功能标签与行为（如左 ◇ 变为 Fn、删除键在 Delete 与 Backspace 间切换）；Mac 模式下 SW3 标为被模式忽略。
+     - **识别**：提供 3 步引导式按键校准（按 3 个物理键位或「无反应」反推 SW1–SW5，SW6 不可被浏览器探测需手动确认），并结合 OS 平台给出推断；正常输入中若 Delete/Backspace 输出与当前 DIP 预测不符，在「识别」按钮上提示小红/琥珀点。
+     - 所有开关与识别结果本地持久化。
+   - **软件映射自动检测**：比对 `KeyboardEvent.code` 与 `key` 学习 OS/改键软件重映射，结合 `getLayoutMap()` 与采样识别 QWERTY / Dvorak / Colemak；按下键时物理槽位高亮（支持 `code=Delete` 映射到 HHKB 顶右删除槽位），蓝色虚线框标出映射目标。
+   - **Pika 组件规范**：所有滚动区统一使用 Pika `<ScrollArea>`（含 `actionsRef.scrollToElement` 当前行居中）；所有键帽/快捷键提示统一使用 Pika `<Kbd>`（含 `keys` 组合键），并通过 `src/theme/pika.ts` 的 `ConfigProvider` `themeOverrides`、`fonts`、`componentOptions` 与 `--p-kbd-*` 公开 token 统一主题（含实心按钮上的半透明反白 Kbd 变体）。
    - 按键音效（可选 Web Audio 合成的 Topre 风格「thock」声），无需外部音频资源。
 
 ## 练习内容与模式
 
-- 内置离线内容库：英文名句、代码片段（TS/TSX/Rust/Go/Shell）、标点符号专项、数字混合、HHKB 指法特训。
+- 大容量随机内容库：高频词随机流、扩充英文名句、多语言代码片段、程序化符号/数值生成、HHKB 指法随机组合；带最近内容去重，保证「换一篇」高频率不重复。
 - 篇幅选择：短句 / 段落 / 长文；一键换一篇、重练当前篇。
 - 自定义文本：支持粘贴自己的文本并保存最近记录（自动规范化多余空白）。
 - 实时指标：WPM、准确率、用时、进度、连击/错误数、历史最佳成绩（localStorage 持久化）。

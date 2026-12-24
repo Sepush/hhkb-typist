@@ -15,6 +15,17 @@ describe('HHKB physical layout and highlights', () => {
     expect(homes.sort()).toEqual(['KeyF', 'KeyJ']);
   });
 
+  it('describes HHKB Fn layer arrows and function keys with structured metadata', () => {
+    const byCode = Object.fromEntries(HHKB_KEYS.map(k => [k.code, k]));
+    expect(byCode.BracketLeft.fn?.label).toBe('↑');
+    expect(byCode.Semicolon.fn?.label).toBe('←');
+    expect(byCode.Quote.fn?.label).toBe('→');
+    expect(byCode.Slash.fn?.label).toBe('↓');
+    expect(byCode.BracketLeft.fn?.group).toBe('arrow');
+    expect(byCode.Digit1.fn?.label).toBe('F1');
+    expect(byCode.Equal.fn?.label).toBe('F12');
+  });
+
   it('highlights physical codes and effective remapped targets', () => {
     const normal = resolvePressedHighlight({ code: 'KeyF', key: 'f' });
     expect(normal.primaryCodes).toEqual(['KeyF']);
