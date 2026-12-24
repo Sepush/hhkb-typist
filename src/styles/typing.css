@@ -90,11 +90,13 @@
     background-color 0.08s ease;
 }
 
-.prompt-char.is-pending {
+.prompt-char.is-pending,
+.prompt-char.is-current {
   color: #7d818b;
 }
 
-:root[data-theme='dark'] .prompt-char.is-pending {
+:root[data-theme='dark'] .prompt-char.is-pending,
+:root[data-theme='dark'] .prompt-char.is-current {
   color: #8d929e;
 }
 
@@ -109,10 +111,6 @@
   text-decoration: underline;
   text-decoration-color: var(--error);
   text-underline-offset: 5px;
-}
-
-.prompt-char.is-current {
-  color: var(--ink);
 }
 
 .prompt-char.is-current::before {
