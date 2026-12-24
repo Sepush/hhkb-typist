@@ -20,7 +20,7 @@ import {
 } from '../lib/typing';
 
 export type LegendMode = 'blank' | 'subtle' | 'full';
-export type Colorway = 'charcoal' | 'ivory';
+export type Colorway = 'charcoal' | 'ivory' | 'snow';
 export type ViewLayout = 'stack' | 'split';
 export type ModalKind = 'none' | 'custom' | 'mapping' | 'settings';
 

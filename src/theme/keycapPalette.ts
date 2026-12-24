@@ -73,11 +73,11 @@ export const CHARCOAL_PALETTE: KeycapPalette = {
 };
 
 export const IVORY_PALETTE: KeycapPalette = {
-  caseBgTop: '#e3e1dc',
-  caseBgBottom: '#d6d4cf',
-  caseSideShadow: '#b3b1ac',
-  caseWell: '#23252a',
-  shoulderBg: '#d2d0cb',
+  caseBgTop: '#e8e6e1',
+  caseBgBottom: '#dcdad5',
+  caseSideShadow: '#bab8b2',
+  caseWell: '#d3d1cc',
+  shoulderBg: '#dcdad5',
   logoText: '#6c6d72',
   logoSubText: '#78797e',
   logoTextShadow: '0 1px 0 rgba(255, 255, 255, 0.65)',
@@ -85,7 +85,7 @@ export const IVORY_PALETTE: KeycapPalette = {
   alphaBg: '#efeeea',
   alphaHi: '#f7f6f2',
   alphaEdge: '#e5e4df',
-  alphaSide: '#c2c1bc',
+  alphaSide: '#cbc9c4',
   alphaText: '#20232a',
   alphaShiftText: '#20232a',
   alphaSubText: '#20232a',
@@ -96,7 +96,7 @@ export const IVORY_PALETTE: KeycapPalette = {
   modBg: '#c5cad0',
   modHi: '#d0d5db',
   modEdge: '#b5bac1',
-  modSide: '#9ca2ab',
+  modSide: '#a8aeb7',
   modText: '#20232a',
   modSubText: '#20232a',
   modSubtleText: '#3c414a',
@@ -108,9 +108,46 @@ export const IVORY_PALETTE: KeycapPalette = {
   fnMasterRing: '#1b56c4',
 };
 
+export const SNOW_PALETTE: KeycapPalette = {
+  caseBgTop: '#fbfbf9',
+  caseBgBottom: '#f0f0ee',
+  caseSideShadow: '#d6d6d2',
+  caseWell: '#e8e8e5',
+  shoulderBg: '#f6f6f4',
+  logoText: '#6f7278',
+  logoSubText: '#7d8086',
+  logoTextShadow: '0 1px 0 rgba(255, 255, 255, 0.9)',
+
+  alphaBg: '#fcfcfb',
+  alphaHi: '#ffffff',
+  alphaEdge: '#f3f3f1',
+  alphaSide: '#dfe1e2',
+  alphaText: '#20232a',
+  alphaShiftText: '#20232a',
+  alphaSubText: '#20232a',
+  alphaSubtleText: '#555a64',
+  alphaBump: '#747982',
+  alphaSideText: '#2c3038',
+
+  modBg: '#fcfcfb',
+  modHi: '#ffffff',
+  modEdge: '#f3f3f1',
+  modSide: '#dfe1e2',
+  modText: '#20232a',
+  modSubText: '#20232a',
+  modSubtleText: '#555a64',
+  modBump: '#747982',
+  modSideText: '#2c3038',
+
+  fnPillBg: '#16479f',
+  fnPillText: '#ffffff',
+  fnMasterRing: '#16479f',
+};
+
 export const PALETTES = {
   charcoal: CHARCOAL_PALETTE,
   ivory: IVORY_PALETTE,
+  snow: SNOW_PALETTE,
 } as const;
 
 export function paletteToCssVars(p: KeycapPalette): CSSProperties {

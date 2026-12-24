@@ -58,7 +58,21 @@
 }
 
 .swatch-ivory {
-  background: linear-gradient(135deg, #ece8de 55%, #cbc7bd 55%);
+  background: linear-gradient(135deg, #ece8de 55%, #b8bec6 55%);
+}
+
+.swatch-snow {
+  background: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px #d5d5d0,
+    0 0 0 1px var(--border-strong);
+}
+
+.swatch-snow.is-active {
+  box-shadow:
+    inset 0 0 0 1px #d5d5d0,
+    0 0 0 2px var(--bg-page),
+    0 0 0 3.5px var(--accent);
 }
 
 .kb-meta {
@@ -140,29 +154,6 @@
   color: var(--accent);
 }
 
-.fn-quickbar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  flex-wrap: wrap;
-  font-size: 11px;
-  color: var(--ink-secondary);
-  padding: 2px 0;
-}
-
-.fn-quick-label {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  color: var(--accent);
-}
-
-.fn-combo {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
 .kb-case-scroll {
   width: 100%;
   margin-top: 4px;
@@ -217,44 +208,42 @@
   flex-shrink: 0;
 }
 
+/* 单一刚体键帽：顶面伪元素与侧壁同属一个元素，按下时整体刚性平移 */
 .keycap {
   position: relative;
   width: 100%;
   height: var(--cap-u);
   border: 0;
-  background: var(--alpha-side);
-  border-radius: 4px;
   padding: 0;
   margin: 0;
   cursor: pointer;
   display: block;
   -webkit-appearance: none;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+  border-radius: 5px;
+  background-color: var(--side);
+  box-shadow:
+    0 3px 0 color-mix(in srgb, var(--side) 72%, #000),
+    0 5px 6px -2px rgba(0, 0, 0, 0.24),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.12),
+    inset 2px 0 2px rgba(255, 255, 255, 0.08);
+  transform: translateY(0);
+  transition: transform 0.055s ease;
 }
 
-.keycap.kind-mod,
-.keycap.kind-special {
-  background: var(--mod-side);
-}
-
-.keycap-face {
+.keycap::before {
+  content: '';
   position: absolute;
   top: 0;
-  left: 3px;
-  right: 3px;
-  bottom: var(--skirt);
-  z-index: 2;
-  border-radius: 3.5px;
-  display: block;
-  color: var(--text);
+  left: 4%;
+  right: 4%;
+  height: calc(100% - var(--front-h));
+  border-radius: 4px 4px 5px 5px;
   background-color: var(--bg);
-  background-image: radial-gradient(115% 105% at 50% 32%, var(--hi) 0%, var(--bg) 62%, var(--edge) 100%);
+  background-image: radial-gradient(105% 100% at 50% 26%, var(--hi) 0%, var(--bg) 72%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.06),
-    0 1px 2px rgba(0, 0, 0, 0.22);
-  transform: translateY(0);
-  transition: transform 0.06s ease;
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 1px 0 rgba(255, 255, 255, 0.45);
+  pointer-events: none;
 }
 
 .keycap.kind-alpha,
@@ -263,42 +252,43 @@
 .keycap.kind-space {
   --bg: var(--alpha-bg);
   --hi: var(--alpha-hi);
-  --edge: var(--alpha-edge);
   --text: var(--alpha-text);
   --shift-text: var(--alpha-shift-text);
   --sub-text: var(--alpha-sub-text);
   --subtle-text: var(--alpha-subtle-text);
-  --bump: var(--alpha-bump);
   --side: var(--alpha-side);
   --side-text: var(--alpha-side-text);
+  --bump: var(--alpha-bump);
+  --front-h: 16px;
 }
 
 .keycap.kind-mod,
 .keycap.kind-special {
   --bg: var(--mod-bg);
   --hi: var(--mod-hi);
-  --edge: var(--mod-edge);
   --text: var(--mod-text);
   --shift-text: var(--mod-sub-text);
   --sub-text: var(--mod-sub-text);
   --subtle-text: var(--mod-subtle-text);
-  --bump: var(--mod-bump);
   --side: var(--mod-side);
   --side-text: var(--mod-side-text);
+  --bump: var(--mod-bump);
+  --front-h: 16px;
 }
 
-.keycap {
-  background: var(--side);
+.keycap.kind-space {
+  --front-h: 15px;
 }
 
 .legend-main {
   position: absolute;
+  z-index: 2;
   top: 5px;
-  left: 8px;
+  left: 10px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  line-height: 1.08;
+  line-height: 1.06;
   user-select: none;
   pointer-events: none;
 }
@@ -307,7 +297,7 @@
   font-family: var(--font-mono);
   font-size: 14px;
   font-weight: 650;
-  line-height: 1.1;
+  line-height: 1.08;
   color: var(--text);
 }
 
@@ -340,8 +330,9 @@
 
 .legend-corner {
   position: absolute;
+  z-index: 2;
   top: 5px;
-  right: 8px;
+  right: 9px;
   font-size: 11px;
   font-weight: 600;
   line-height: 1.1;
@@ -349,78 +340,62 @@
   pointer-events: none;
 }
 
-.keycap-face.is-subtle .legend-base,
-.keycap-face.is-subtle .legend-shift,
-.keycap-face.is-subtle .legend-opt {
+.legend-main.is-subtle .legend-base,
+.legend-main.is-subtle .legend-shift,
+.legend-main.is-subtle .legend-opt {
   color: var(--subtle-text);
 }
 
-.keycap-side {
+.keycap-front {
   position: absolute;
+  z-index: 2;
   left: 0;
   right: 0;
-  bottom: 0;
-  height: var(--skirt);
-  z-index: 1;
+  bottom: 1px;
+  height: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--side);
-  border-radius: 0 0 4px 4px;
-  box-shadow:
-    inset 0 2px 2px rgba(0, 0, 0, 0.22),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.14);
   pointer-events: none;
-  overflow: hidden;
 }
 
-.keycap-side.is-dual {
+.keycap-front.is-dual {
   justify-content: space-between;
-  padding: 0 9px;
+  padding: 0 10px;
 }
 
-.side-text {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 1;
-  color: var(--side-text);
-  white-space: nowrap;
-}
-
-.side-plain {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 1;
-  color: var(--side-text);
-  white-space: nowrap;
-}
-
-.side-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1px 3px;
-  border-radius: 3px;
-  background: var(--fn-pill-bg);
-  color: var(--fn-pill-text);
+.side-label {
   font-family: var(--font-mono);
   font-size: 10.5px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
+  padding: 1px 3px;
+  border-radius: 3px;
+  color: var(--side-text);
+  background-color: transparent;
   white-space: nowrap;
 }
 
-.hhkb-case .keycap.is-fn-master .keycap-face {
+.side-label.is-pill {
+  font-weight: 700;
+  background-color: var(--fn-pill-bg);
+  color: var(--fn-pill-text);
+}
+
+.side-label.is-hidden {
+  visibility: hidden;
+}
+
+.hhkb-case .keycap.is-fn-master {
   box-shadow:
-    inset 0 0 0 2px var(--fn-master-ring),
-    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    0 3px 0 color-mix(in srgb, var(--side) 72%, #000),
+    0 5px 6px -2px rgba(0, 0, 0, 0.24),
+    0 0 0 2px var(--fn-master-ring);
 }
 
 .home-bump {
   position: absolute;
-  bottom: 4px;
+  bottom: 0px;
   left: 50%;
   transform: translateX(-50%);
   width: 12px;
@@ -430,42 +405,58 @@
   pointer-events: none;
 }
 
+.home-bump.is-hidden {
+  visibility: hidden;
+}
+
 .keycap.is-pressed {
   z-index: 3;
-}
-
-.hhkb-case .keycap.is-pressed .keycap-face {
-  background-color: #d95736;
-  background-image: none;
   transform: translateY(3.5px);
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.45);
+  background-color: #cc4a2a;
+  box-shadow:
+    0 0 0 #8f2e18,
+    0 1px 3px rgba(143, 46, 24, 0.3),
+    0 0 0 2px var(--accent-ring);
 }
 
-.hhkb-case .keycap.is-pressed .legend-base,
-.hhkb-case .keycap.is-pressed .legend-shift,
-.hhkb-case .keycap.is-pressed .legend-opt,
-.hhkb-case .keycap.is-pressed .legend-corner {
+.keycap.is-pressed::before {
+  background-color: #cc4a2a;
+  background-image: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.keycap.is-pressed .legend-base,
+.keycap.is-pressed .legend-shift,
+.keycap.is-pressed .legend-opt,
+.keycap.is-pressed .legend-corner,
+.keycap.is-pressed .side-label:not(.is-pill) {
   color: #fff;
 }
 
-.keycap.is-mapped .keycap-face {
+.keycap.is-mapped::before {
   outline: 2px dashed var(--mapped);
-  outline-offset: -5px;
+  outline-offset: -4px;
 }
 
 .keycap.is-target:not(.is-pressed) {
   z-index: 1;
 }
 
-.keycap.is-target:not(.is-pressed) .keycap-face {
+.keycap.is-target:not(.is-pressed)::before {
   outline: 2px solid var(--amber);
   outline-offset: -2px;
 }
 
-.keycap.is-error .keycap-face {
+.keycap.is-error {
+  background-color: #c92f3e;
+  transform: translateY(3px);
+}
+
+.keycap.is-error::before {
   background-color: #c92f3e;
   background-image: none;
-  transform: translateY(3px);
 }
 
 .keycap.is-error .legend-base,
@@ -477,7 +468,7 @@
   z-index: 4;
 }
 
-.keycap.is-calibration-target .keycap-face {
+.keycap.is-calibration-target::before {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
@@ -494,27 +485,26 @@
   position: absolute;
   left: 3px;
   right: 3px;
-  bottom: 6px;
-  height: calc(var(--cap-u) * 0.66);
+  bottom: 0;
+  height: calc(var(--cap-u) * 0.78);
   border-radius: 3px;
-  background: var(--shoulder-bg);
+  background: linear-gradient(180deg, var(--case-bg-top), var(--shoulder-bg));
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    inset 0 -2px 3px rgba(0, 0, 0, 0.14),
-    0 2px 2px rgba(0, 0, 0, 0.22);
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 2px 3px rgba(0, 0, 0, 0.12);
 }
 
 .kb-logo {
   position: absolute;
-  left: 5px;
-  right: 2px;
-  bottom: 4px;
-  height: calc(var(--cap-u) * 0.76);
+  left: 3px;
+  right: 0px;
+  bottom: 0;
+  height: calc(var(--cap-u) * 0.8);
   border-radius: 3px;
-  background: var(--shoulder-bg);
+  background: linear-gradient(180deg, var(--case-bg-top), var(--shoulder-bg));
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    inset 0 -2px 3px rgba(0, 0, 0, 0.12);
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 2px 3px rgba(0, 0, 0, 0.1);
   display: flex;
   flex-direction: column;
   align-items: center;

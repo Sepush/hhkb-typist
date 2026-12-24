@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { contrastRatio } from '../lib/contrast';
-import { PALETTES, type KeycapPalette } from './keycapPalette';
+import { contrastRatio, relativeLuminance } from '../lib/contrast';
+import { PALETTES } from './keycapPalette';
 
 describe('keycap visibility standards (Apple HIG / WCAG AA)', () => {
   for (const [name, p] of Object.entries(PALETTES)) {
@@ -32,9 +32,18 @@ describe('keycap visibility standards (Apple HIG / WCAG AA)', () => {
     });
   }
 
-  it('keeps uniform dark keycaps on Charcoal and white-alpha/gray-mod on Ivory', () => {
-    const uniform: KeycapPalette = PALETTES.charcoal;
-    expect(uniform.alphaBg).toBe(uniform.modBg);
+  it('pressed and error solid surfaces keep white text at WCAG AA contrast', () => {
+    expect(contrastRatio('#ffffff', '#cc4a2a')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio('#ffffff', '#c92f3e')).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('keeps authentic colorway materials: uniform Charcoal, two-tone Ivory with light plate, all-white Snow with light plate', () => {
+    expect(PALETTES.charcoal.alphaBg).toBe(PALETTES.charcoal.modBg);
     expect(PALETTES.ivory.alphaBg).not.toBe(PALETTES.ivory.modBg);
+    expect(PALETTES.snow.alphaBg).toBe(PALETTES.snow.modBg);
+    expect(PALETTES.snow.modBg).toBe('#fcfcfb');
+    expect(relativeLuminance(PALETTES.charcoal.caseWell)).toBeLessThan(0.05);
+    expect(relativeLuminance(PALETTES.ivory.caseWell)).toBeGreaterThan(0.55);
+    expect(relativeLuminance(PALETTES.snow.caseWell)).toBeGreaterThan(0.7);
   });
 });

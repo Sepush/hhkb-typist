@@ -157,19 +157,17 @@ export function TypingPanels() {
           </ScrollArea>
         )}
 
-        {recentKeys.length > 0 && (
-          <div className="trace-row">
-            {recentKeys.slice(-14).map((item, index, arr) => (
-              <span
-                className={`trace-item ${index === arr.length - 1 ? 'is-latest' : ''}`}
-                key={item.id}
-                title={item.code}
-              >
-                <Kbd size="small">{item.key}</Kbd>
-              </span>
-            ))}
-          </div>
-        )}
+        <div className="trace-row" aria-hidden={recentKeys.length === 0}>
+          {recentKeys.slice(-14).map((item, index, arr) => (
+            <span
+              className={`trace-item ${index === arr.length - 1 ? 'is-latest' : ''}`}
+              key={item.id}
+              title={item.code}
+            >
+              <Kbd size="small">{item.key}</Kbd>
+            </span>
+          ))}
+        </div>
       </section>
 
       <section className="type-section prompt-section" aria-label="待输入内容">

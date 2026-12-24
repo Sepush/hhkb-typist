@@ -79,7 +79,7 @@ export function HhkbKeyboard() {
   const primarySet = useMemo(() => new Set(activeHighlight.primaryCodes), [activeHighlight.primaryCodes]);
   const mappedSet = useMemo(() => new Set(activeHighlight.mappedCodes), [activeHighlight.mappedCodes]);
   const targetSet = useMemo(() => new Set(targetCodes), [targetCodes]);
-  const fnModeActive = settings.fnPreview || activeHighlight.fnActive;
+  const fnPreview = settings.fnPreview;
   const leftRoles = getLeftSlotRoles(dip);
   const topRightAction = getTopRightAction(dip);
 
@@ -92,7 +92,7 @@ export function HhkbKeyboard() {
   };
 
   return (
-    <section className={`kb-section ${fnModeActive ? 'is-fn-preview' : ''}`} aria-label="HHKB 键盘">
+    <section className="kb-section" aria-label="HHKB 键盘">
       <div className="kb-header">
         <h2>HHKB 键盘</h2>
         <div className="kb-controls">
@@ -107,15 +107,18 @@ export function HhkbKeyboard() {
               if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
             }}
           />
-          <label className="switch-inline" title="预览右下 Fn 组合功能层">
-            <Switch
-              aria-label="Fn 层预览"
-              size="small"
-              value={settings.fnPreview}
-              onUpdateValue={value => patchSettings({ fnPreview: Boolean(value) })}
-            />
-            <span>Fn 层</span>
-          </label>
+          <Tooltip content="方向键：Fn+[ 上 · Fn+; 左 · Fn+' 右 · Fn+/ 下">
+            <span className="switch-inline">
+              <Switch
+                aria-label="Fn 层预览"
+                size="small"
+                value={settings.fnPreview}
+                onUpdateValue={value => patchSettings({ fnPreview: Boolean(value) })}
+              />
+              <span>Fn 层</span>
+            </span>
+          </Tooltip>
+
           <label className="switch-inline" title="提示下一个目标字符的位置">
             <Switch
               aria-label="下一键提示"
@@ -135,12 +138,21 @@ export function HhkbKeyboard() {
                 type="button"
               />
             </Tooltip>
-            <Tooltip content="象牙白">
+            <Tooltip content="经典白">
               <button
-                aria-label="象牙白配色"
+                aria-label="经典白配色"
                 aria-pressed={settings.colorway === 'ivory'}
                 className={`swatch swatch-ivory ${settings.colorway === 'ivory' ? 'is-active' : ''}`}
                 onClick={() => patchSettings({ colorway: 'ivory' as Colorway })}
+                type="button"
+              />
+            </Tooltip>
+            <Tooltip content="雪白">
+              <button
+                aria-label="雪白配色"
+                aria-pressed={settings.colorway === 'snow'}
+                className={`swatch swatch-snow ${settings.colorway === 'snow' ? 'is-active' : ''}`}
+                onClick={() => patchSettings({ colorway: 'snow' as Colorway })}
                 type="button"
               />
             </Tooltip>
@@ -185,23 +197,6 @@ export function HhkbKeyboard() {
           )}
         </div>
       </div>
-
-      {fnModeActive && (
-        <div className="fn-quickbar" aria-label="Fn 常用组合">
-          <span className="fn-combo">
-            <Kbd keys={['Fn', '[']} size="small" /> 上
-          </span>
-          <span className="fn-combo">
-            <Kbd keys={['Fn', ';']} size="small" /> 左
-          </span>
-          <span className="fn-combo">
-            <Kbd keys={['Fn', "'"]} size="small" /> 右
-          </span>
-          <span className="fn-combo">
-            <Kbd keys={['Fn', '/']} size="small" /> 下
-          </span>
-        </div>
-      )}
 
       <ScrollArea
         className="kb-case-scroll"
@@ -251,8 +246,7 @@ export function HhkbKeyboard() {
                       (key.id === 'AltLeft' && leftRoles.outer === 'fn') ||
                       (key.id === 'MetaLeft' && leftRoles.inner === 'fn');
                     const isFnMaster = key.id === 'HHKB_Fn' || isLeftFnSlot;
-                    const isPressed =
-                      primarySet.has(key.code) || (fnModeActive && isFnMaster && activeHighlight.fnActive);
+                    const isPressed = primarySet.has(key.code) || (isFnMaster && activeHighlight.fnActive);
                     const isMapped = mappedSet.has(key.code) && !isPressed;
                     const isTarget = targetSet.has(key.code);
                     const isError = lastError?.code === key.code;
@@ -267,7 +261,7 @@ export function HhkbKeyboard() {
                       isMapped ? 'is-mapped' : '',
                       isTarget && !isPressed ? 'is-target' : '',
                       isError ? 'is-error' : '',
-                      fnModeActive
+                      fnPreview
                         ? isFnMaster
                           ? 'is-fn-master'
                           : key.fn
@@ -294,68 +288,64 @@ export function HhkbKeyboard() {
                           title={getTooltipForSlot(key, printed.legend, dip, topRightAction)}
                           type="button"
                         >
-                          <span
-                            className={`keycap-face ${settings.legendMode === 'subtle' ? 'is-subtle' : ''}`}
-                          >
-                            {settings.legendMode !== 'blank' && printed.legend && (
-                              <span
-                                className={`legend-main ${
-                                  key.kind === 'num' || key.kind === 'punct' ? 'is-two-line' : ''
-                                }`}
-                              >
-                                {key.kind === 'num' || key.kind === 'punct' ? (
-                                  <>
-                                    {settings.legendMode === 'full' && key.shift && (
-                                      <span className="legend-shift">{key.shift}</span>
-                                    )}
-                                    <span className="legend-base">{key.legend}</span>
-                                  </>
-                                ) : key.sub && key.kind === 'mod' ? (
-                                  <>
-                                    <span className="legend-opt">{printed.sub}</span>
-                                    <span className={`legend-base is-mod`}>{printed.legend}</span>
-                                  </>
-                                ) : (
-                                  <span
-                                    className={`legend-base ${key.kind !== 'alpha' ? 'is-mod' : ''} ${printed.legend.length > 5 ? 'is-long' : ''}`}
-                                  >
-                                    {printed.legend}
-                                  </span>
-                                )}
-                              </span>
-                            )}
+                          {settings.legendMode !== 'blank' && printed.legend && (
+                            <span
+                              className={`legend-main ${settings.legendMode === 'subtle' ? 'is-subtle' : ''} ${
+                                key.kind === 'num' || key.kind === 'punct' ? 'is-two-line' : ''
+                              }`}
+                            >
+                              {key.kind === 'num' || key.kind === 'punct' ? (
+                                <>
+                                  {settings.legendMode === 'full' && key.shift && (
+                                    <span className="legend-shift">{key.shift}</span>
+                                  )}
+                                  <span className="legend-base">{key.legend}</span>
+                                </>
+                              ) : key.sub && key.kind === 'mod' ? (
+                                <>
+                                  <span className="legend-opt">{printed.sub}</span>
+                                  <span className="legend-base is-mod">{printed.legend}</span>
+                                </>
+                              ) : (
+                                <span
+                                  className={`legend-base ${key.kind !== 'alpha' ? 'is-mod' : ''} ${printed.legend.length > 5 ? 'is-long' : ''}`}
+                                >
+                                  {printed.legend}
+                                </span>
+                              )}
+                            </span>
+                          )}
 
-                            {settings.legendMode === 'full' && key.corner && (
-                              <span className="legend-corner">{key.corner}</span>
-                            )}
-                          </span>
-                          <span className={`keycap-side ${isBackspace ? 'is-dual' : ''}`}>
-                            {fnModeActive ? (
-                              isBackspace ? (
-                                <>
-                                  <span className={isFnBackspaceActive === 'BS' ? 'side-pill' : 'side-plain'}>
-                                    BS
-                                  </span>
-                                  <span
-                                    className={isFnBackspaceActive === 'Clear' ? 'side-pill' : 'side-plain'}
-                                  >
-                                    Clear
-                                  </span>
-                                </>
-                              ) : (
-                                key.fn && <span className="side-pill">{key.fn.label}</span>
-                              )
-                            ) : settings.legendMode === 'full' && (isBackspace || key.fn) ? (
-                              isBackspace ? (
-                                <>
-                                  <span className="side-text">BS</span>
-                                  <span className="side-text">Clear</span>
-                                </>
-                              ) : (
-                                key.fn && <span className="side-text">{key.fn.label}</span>
-                              )
-                            ) : (
-                              key.homeBump && <span className="home-bump" aria-hidden="true" />
+                          {settings.legendMode === 'full' && key.corner && (
+                            <span className="legend-corner">{key.corner}</span>
+                          )}
+
+                          <span className={`keycap-front ${isBackspace ? 'is-dual' : ''}`}>
+                            {isBackspace ? (
+                              <>
+                                <span
+                                  className={`side-label ${fnPreview || settings.legendMode === 'full' ? '' : 'is-hidden'} ${fnPreview && isFnBackspaceActive === 'BS' ? 'is-pill' : ''}`}
+                                >
+                                  BS
+                                </span>
+                                <span
+                                  className={`side-label ${fnPreview || settings.legendMode === 'full' ? '' : 'is-hidden'} ${fnPreview && isFnBackspaceActive === 'Clear' ? 'is-pill' : ''}`}
+                                >
+                                  Clear
+                                </span>
+                              </>
+                            ) : key.fn ? (
+                              <span
+                                className={`side-label ${fnPreview || settings.legendMode === 'full' ? '' : 'is-hidden'} ${fnPreview ? 'is-pill' : ''}`}
+                              >
+                                {key.fn.label}
+                              </span>
+                            ) : null}
+                            {key.homeBump && (
+                              <span
+                                className={`home-bump ${fnPreview || settings.legendMode === 'full' ? 'is-hidden' : ''}`}
+                                aria-hidden="true"
+                              />
                             )}
                           </span>
                         </button>
