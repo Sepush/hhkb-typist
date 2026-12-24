@@ -1,37 +1,42 @@
 # HHKB Typist
 
-专为**无刻 HHKB** 打造的浏览器打字练习室。产品与技术说明见 [intent.md](./intent.md)。
+为**无刻 HHKB** 设计的浏览器打字练习室。设计目标与实现说明见 [intent.md](./intent.md)。
 
-## 功能亮点
+## 亮点
 
-- **扁平自解释 UI**：无卡片套卡片、无多层边框桌垫，Pika `ScrollArea` 滚动 + Pika `Kbd` 键帽提示，自定义 Pika 主题 token（含实心按钮反白 Kbd）。
-- **HHKB DIP 拨码开关**：SW1–SW6 物理拨杆常驻展示并直接改变键位标签与行为（HHK/Win/Mac 模式、Delete/BS、左 Fn、Alt/Diamond 互换），支持 3 步按键自动校准识别。
-- **真实 1:1 几何**：`cqw` 计算 1u 正方形键帽顶面与约 2.67:1 外壳比例，无拉伸畸变。
-- **海量随机练习**：高频词随机流、名句、代码、程序化符号/数值/指法生成与最近去重。
-- **三块独立界面**：「输入内容」（实际输入流、按键轨迹、完成结算与易错键）与「待输入内容」（目标文本、逐字符反馈）互相分离，支持上下分栏 / 左右对照；下方是 1:1 还原的 HHKB 60 键无刻键盘。
-- **原版 HHKB 几何**：Home Row `Ctrl (1.75u)`、右上角 `` ` `` 与 `\`、上移的 1.5u `Delete`、右下 `Fn`、底部阶梯挡块与 `7u` 空格、`F/J` Home 定位凸点。
-- **布局映射自动检测**：实时对比 `KeyboardEvent.code` 与 `key` 自动学习系统/改键软件映射（如 Caps Lock→Control、Option↔Command），支持 `navigator.keyboard.getLayoutMap()` 与按键采样识别 QWERTY / Dvorak / Colemak。按下键时高亮物理键帽，虚线框标出映射后的目标键。
-- **无刻到全刻可切换**：默认纯无刻（仅保留 F/J 定位凸点），可切换微刻/全刻；可选「下一键位置提示」呼吸光圈；按方向键或 Fn 功能键时自动浮出 HHKB Fn 层标签。
-- **练习内容**：英文名句、代码片段、符号标点、数字混合、HHKB 指法特训，支持短/中/长篇幅、自定义文本与最近记录。
-- **体验细节**：Jotai `atomWithStorage` 本地持久化设置/最佳成绩/练习历史/映射档案，Web Audio 合成 Topre 风格音效（可关），浅色暖纸 / 深色主题，墨灰与象牙白两种键盘外壳。
+- **ProTypist 式统一练习区**：整段目标文本直接承载正确/错误/当前光标状态，底部胶囊指标条（WPM · 准确率 · 字符数 · 时间）+ 原位完赛结果，打字与完赛全程零布局跳动（CLS = 0）。
+- **Pro 2 仿真 3D 刚体键帽**：单元素刚体键帽，顶面凹面伪元素 + 圆角受光凸棱倒角 + 侧刻裙边，按下整体刚性下沉；真实 6u 空格、左上肩块与右下 2.5u `HHKB` 铭牌块，肩块/铭牌上方间隙与普通行距严格一致。
+- **三种外壳配色**：墨灰（全深灰键帽）、经典白（白字母 + 冷灰修饰 + 浅暖灰底板）、雪白 Snow White（全纯白键帽 + 纯白发亮外壳）。
+- **侧刻方向键与 Fn 层**：箭头与 Fn 副功能印在前侧立面；开启 `Fn 层` 时原位点亮侧刻副字色块，键帽顶面底色不变。
+- **HHKB DIP 拨码开关（SW1–SW6）**：背面实体拨杆可视化与手动切换，3 步按键校准自动推断档位；区分物理印刷字与当前生效行为。
+- **海量随机内容**：高频词流、名句、多语言代码、程序化符号/数值/指法生成与最近去重，支持自定义文本与本地最佳成绩。
 
-## 快捷键
+## 目录结构
 
-| 按键              | 作用                                             |
-| ----------------- | ------------------------------------------------ |
-| 任意字符键        | 开始练习并计时                                   |
-| `⌫` Backspace     | 删除上一个字符（错误计数仍保留，用于计算准确率） |
-| `Tab`             | 重练当前文本                                     |
-| `Esc`             | 重置当前文本                                     |
-| `Enter`（完成后） | 换下一篇                                         |
+不使用路径别名，统一标准相对路径导入；视图模型与纯函数放在各领域的 `model/` 中，保持 TSX 声明式简洁。
 
-## 技术栈
+```text
+src/
+  app/                      # 应用壳、全局 Jotai store、跨域 actions、Pika 与键帽主题
+    theme/
+    store.ts
+    actions.ts
+    App.tsx
+  components/               # 跨领域通用 UI（Header）
+  features/
+    practice/               # 打字练习领域
+      model/                # typing 状态机、lessons 随机语料、passageView、practiceStore
+      hooks/                # usePracticeKeyboard
+      ui/                   # ControlBar、TypingArea
+    keyboard/               # 键盘领域
+      model/                # 键位几何、DIP 开关、映射检测、keycapViewModel、keyboardStore、音效
+      ui/                   # HhkbKeyboard、DipBank、三个 Modal
+  styles/                   # 纯 CSS（base / typing / keyboard / modals）
+```
 
-React 19 · TypeScript 7 · Pure CSS · `@pika-lab/react` (Pika) · Jotai · Motion · Vite Plus（Oxlint / Oxfmt）· tsrs · Vitest
+## 技术栈与命令
 
-## 本地开发
-
-要求 Node.js `>= 22.18` 与 pnpm。
+React 19 · TypeScript 7 · Pure CSS · `@pika-lab/react` (Pika) · Jotai · Vite Plus（Oxlint / Oxfmt / Vitest）· tsrs
 
 ```bash
 pnpm install
@@ -41,5 +46,4 @@ pnpm typecheck    # tsrs --noEmit
 pnpm lint         # vp lint (Oxlint)
 pnpm fmt          # vp fmt --write (Oxfmt)
 pnpm build        # 类型检查 + 生产构建
-pnpm preview      # 预览生产构建
 ```

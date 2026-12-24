@@ -1,14 +1,8 @@
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { SlidersHorizontal, Trophy, Volume2, VolumeX, Moon, Sun } from 'lucide-react';
 import { Button, Tag, Tooltip } from '@pika-lab/react';
-import {
-  activeModalAtom,
-  bestWpmAtom,
-  patchSettings,
-  settingsAtom,
-  themeModeAtom,
-  type ModalKind,
-} from '../state/store';
+import { activeModalAtom, patchSettings, settingsAtom, themeModeAtom, type ModalKind } from '../app/store';
+import { bestWpmAtom } from '../features/practice/model/practiceStore';
 
 export function Header() {
   const [themeMode, setThemeMode] = useAtom(themeModeAtom);

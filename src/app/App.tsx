@@ -1,15 +1,15 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { useAtomValue } from 'jotai';
 import { ConfigProvider, monoTheme, zhCN } from '@pika-lab/react';
-import { usePracticeKeyboard } from './hooks/usePracticeKeyboard';
+import { themeModeAtom } from './store';
 import { getPikaThemeOverrides, pikaComponentOptions, pikaFonts } from './theme/pika';
-import { themeModeAtom } from './state/store';
-import { Header } from './components/Header';
-import { ControlBar } from './components/ControlBar';
-import { TypingPanels } from './components/TypingPanels';
-import { HhkbKeyboard } from './components/HhkbKeyboard';
+import { usePracticeKeyboard } from '../features/practice/hooks/usePracticeKeyboard';
+import { Header } from '../components/Header';
+import { ControlBar } from '../features/practice/ui/ControlBar';
+import { TypingArea } from '../features/practice/ui/TypingArea';
+import { HhkbKeyboard } from '../features/keyboard/ui/HhkbKeyboard';
 
-const AppModals = lazy(() => import('./components/AppModals'));
+const AppModals = lazy(() => import('./AppModals'));
 
 export function App() {
   const themeMode = useAtomValue(themeModeAtom);
@@ -29,24 +29,17 @@ export function App() {
       themeOverrides={getPikaThemeOverrides(themeMode)}
       componentOptions={pikaComponentOptions}
     >
-      <div
-        className="app-root"
-        onPointerDown={event => {
-          const el = event.target as HTMLElement;
-          if (el.closest('button, input, textarea, select, [role="radiogroup"], .p-scroll-area')) return;
-          if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-        }}
-      >
+      <div className="app-root" onPointerDown={handleRootPointerDown}>
         <div className="app-container">
           <Header />
           <main className="main-stack">
             <ControlBar />
-            <TypingPanels />
+            <TypingArea />
             <HhkbKeyboard />
           </main>
           <footer className="site-footer">
-            <span>HHKB Typist · 无刻与 Topre 手感练习室</span>
-            <span>设置、映射与成绩仅保存在本地浏览器</span>
+            <span>HHKB Typist · 无刻指法练习</span>
+            <span>本地运行 · 数据仅保存在浏览器</span>
           </footer>
         </div>
 
@@ -56,4 +49,10 @@ export function App() {
       </div>
     </ConfigProvider>
   );
+}
+
+function handleRootPointerDown(event: React.PointerEvent<HTMLDivElement>) {
+  const el = event.target as HTMLElement;
+  if (el.closest('button, input, textarea, select, [role="radiogroup"], .p-scroll-area')) return;
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
 }

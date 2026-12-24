@@ -2,8 +2,13 @@ import { useState } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { Clock } from 'lucide-react';
 import { Button, Input, Modal, ScrollArea } from '@pika-lab/react';
-import { normalizePassage } from '../lib/typing';
-import { activeModalAtom, applyCustomPassage, customPassagesAtom, selectedCustomAtom } from '../state/store';
+import { normalizePassage } from '../../practice/model/typing';
+import { activeModalAtom } from '../../../app/store';
+import {
+  applyCustomPassage,
+  customPassagesAtom,
+  selectedCustomAtom,
+} from '../../practice/model/practiceStore';
 
 export function CustomTextModal() {
   const activeModal = useAtomValue(activeModalAtom);

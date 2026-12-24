@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contrastRatio, relativeLuminance } from '../lib/contrast';
+import { contrastRatio, relativeLuminance } from '../../features/keyboard/model/contrast';
 import { PALETTES } from './keycapPalette';
 
 describe('keycap visibility standards (Apple HIG / WCAG AA)', () => {

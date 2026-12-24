@@ -9,9 +9,10 @@ import {
   mergeBrowserLayout,
   semanticLabel,
   type MappingPreset,
-} from '../lib/mapping';
-import { getExpectedKeyForCode } from '../lib/keyboard';
-import { activeModalAtom, appStore, lastKeyAtom, mappingProfileAtom } from '../state/store';
+} from '../model/mapping';
+import { getExpectedKeyForCode } from '../model/keyboard';
+import { activeModalAtom, appStore } from '../../../app/store';
+import { lastKeyAtom, mappingProfileAtom } from '../model/keyboardStore';
 
 const PHYSICAL_OPTIONS = [
   { label: 'Caps Lock（外接全尺寸键盘）', value: 'CapsLock' },

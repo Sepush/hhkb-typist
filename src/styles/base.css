@@ -22,6 +22,7 @@
   --font-sans:
     -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
     sans-serif;
+  --panel-shadow: 0 1px 2px rgba(30, 27, 20, 0.03), 0 12px 28px -20px rgba(30, 27, 20, 0.12);
   --font-mono: 'SF Mono', ui-monospace, 'JetBrains Mono', Menlo, Consolas, monospace;
 }
 
@@ -45,6 +46,7 @@
   --success: #4bd08a;
   --error: #ee6370;
   --error-soft: rgba(238, 99, 112, 0.16);
+  --panel-shadow: 0 10px 26px -18px rgba(0, 0, 0, 0.5);
 }
 
 * {
