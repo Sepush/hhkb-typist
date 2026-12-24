@@ -113,17 +113,6 @@
   text-underline-offset: 5px;
 }
 
-.prompt-char.is-current::before {
-  content: '';
-  position: absolute;
-  left: -2px;
-  top: 8%;
-  bottom: 8%;
-  width: 3px;
-  border-radius: 2px;
-  background-color: var(--accent);
-}
-
 .sheet-bottom {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -242,4 +231,31 @@
   .sheet-actions .next-btn-placeholder {
     display: none;
   }
+}
+
+.sheet-passage {
+  position: relative;
+}
+
+.prompt-char.is-pending,
+.prompt-char.is-current {
+  color: #7d818b;
+}
+
+:root[data-theme='dark'] .prompt-char.is-pending,
+:root[data-theme='dark'] .prompt-char.is-current {
+  color: #8d929e;
+}
+
+.sheet-floating-caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3.5px;
+  border-radius: 999px;
+  background-color: var(--accent);
+  box-shadow: 0 0 10px var(--accent-ring);
+  pointer-events: none;
+  z-index: 3;
+  will-change: transform;
 }

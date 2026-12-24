@@ -52,3 +52,19 @@ export function formatClockSeconds(elapsedMs: number): string {
 export function formatPercent(value: number): string {
   return `${Math.round(value)}%`;
 }
+
+export interface CaretRect {
+  left: number;
+  top: number;
+  height: number;
+}
+
+export function computeCaretPosition(
+  anchor: CaretRect,
+  container: { left: number; top: number },
+  caretHeight: number,
+): { x: number; y: number } {
+  const x = anchor.left - container.left;
+  const y = anchor.top - container.top + (anchor.height - caretHeight) / 2;
+  return { x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100 };
+}

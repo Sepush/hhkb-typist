@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPassageWords, formatClockSeconds, formatPercent } from './passageView';
+import { buildPassageWords, computeCaretPosition, formatClockSeconds, formatPercent } from './passageView';
 
 describe('passageView pure view models', () => {
   it('marks pending, correct, wrong and current characters without logic in JSX', () => {
@@ -22,5 +22,12 @@ describe('passageView pure view models', () => {
     expect(formatClockSeconds(0)).toBe('0s');
     expect(formatClockSeconds(7500)).toBe('7s');
     expect(formatPercent(97.9)).toBe('98%');
+  });
+});
+
+describe('computeCaretPosition', () => {
+  it('converts viewport rect into container-relative position centered vertically', () => {
+    const pos = computeCaretPosition({ left: 120, top: 80, height: 40 }, { left: 50, top: 40 }, 24);
+    expect(pos).toEqual({ x: 70, y: 48 });
   });
 });

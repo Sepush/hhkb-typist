@@ -7,11 +7,13 @@ import { cx } from '../../../app/utils/classNames';
 import { restartPractice, startNextPractice } from '../../../app/actions';
 import { buildPassageWords, formatClockSeconds, formatPercent } from '../model/passageView';
 import { lessonAtom, metricsAtom, sessionAtom } from '../model/practiceStore';
+import { PassageCaret } from './PassageCaret';
 
 export function TypingArea() {
   const session = useAtomValue(sessionAtom);
   const lesson = useAtomValue(lessonAtom);
   const areaRef = useRef<HTMLDivElement>(null);
+  const passageRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<ScrollAreaActions>(null);
   const lastLineRef = useRef<number | null>(null);
 
@@ -55,16 +57,22 @@ export function TypingArea() {
         size="small"
         tabIndex={-1}
       >
-        <div className="sheet-passage">
+        <div className="sheet-passage" ref={passageRef}>
           {words.map(word => (
             <span className="prompt-word" key={word.key}>
               {word.chars.map(ch => (
-                <span key={ch.index} className={ch.className} data-current={ch.currentAttr}>
+                <span key={ch.index} className={ch.className} data-char-index={ch.index}>
                   {ch.display}
                 </span>
               ))}
             </span>
           ))}
+          <PassageCaret
+            key={session.target}
+            containerRef={passageRef}
+            typedCount={session.typed.length}
+            finished={session.status === 'finished'}
+          />
         </div>
       </ScrollArea>
 
