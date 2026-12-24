@@ -78,6 +78,7 @@ export function getEffectivePrintedLegend(
   }
   if (keyId === 'AltLeft') return getRoleDisplay(getLeftSlotRoles(dip).outer, dip);
   if (keyId === 'MetaLeft') return getRoleDisplay(getLeftSlotRoles(dip).inner, dip);
+  if (keyId === 'MetaRight') return getRoleDisplay('meta', dip);
   return { legend: baseLegend, sub: baseSub };
 }
 

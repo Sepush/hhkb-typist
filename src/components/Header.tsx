@@ -1,11 +1,18 @@
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { SlidersHorizontal, Trophy, Volume2, VolumeX, Moon, Sun } from 'lucide-react';
 import { Button, Tag, Tooltip } from '@pika-lab/react';
-import { activeModalAtom, bestWpmAtom, settingsAtom, themeModeAtom, type ModalKind } from '../state/store';
+import {
+  activeModalAtom,
+  bestWpmAtom,
+  patchSettings,
+  settingsAtom,
+  themeModeAtom,
+  type ModalKind,
+} from '../state/store';
 
 export function Header() {
   const [themeMode, setThemeMode] = useAtom(themeModeAtom);
-  const [settings, setSettings] = useAtom(settingsAtom);
+  const settings = useAtomValue(settingsAtom);
   const bestWpm = useAtomValue(bestWpmAtom);
   const setActiveModal = useSetAtom(activeModalAtom);
 
@@ -45,7 +52,7 @@ export function Header() {
             circle
             quaternary
             icon={settings.sound ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
-            onClick={() => setSettings({ ...settings, sound: !settings.sound })}
+            onClick={() => patchSettings({ sound: !settings.sound })}
           />
         </Tooltip>
 

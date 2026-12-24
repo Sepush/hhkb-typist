@@ -2,12 +2,21 @@ import { describe, expect, it } from 'vitest';
 import { HHKB_KEYS, HHKB_ROWS, getTargetPhysicalCodes, resolvePressedHighlight } from './keyboard';
 
 describe('HHKB physical layout and highlights', () => {
-  it('has exactly 60 keys across 5 rows of 15u', () => {
+  it('has exactly 60 keys across 5 rows of 15u and authentic bottom row geometry', () => {
     expect(HHKB_KEYS).toHaveLength(60);
     for (const row of HHKB_ROWS) {
-      const sum = row.reduce((acc, key) => acc + (key ? key.w : 1.5), 0);
-      expect(sum).toBe(15);
+      const sum = row.reduce((acc, item) => acc + item.w, 0);
+      expect(sum).toBeCloseTo(15);
     }
+    const space = HHKB_KEYS.find(k => k.code === 'Space');
+    expect(space?.w).toBe(6);
+    const lastRow = HHKB_ROWS[4];
+    const first = lastRow[0];
+    const last = lastRow.at(-1);
+    expect(first && 'block' in first && first.block).toBe('shoulder');
+    expect(last && 'block' in last && last.block).toBe('logo');
+    expect(first?.w).toBe(1.5);
+    expect(last?.w).toBe(2.5);
   });
 
   it('marks only F and J as tactile home keys', () => {

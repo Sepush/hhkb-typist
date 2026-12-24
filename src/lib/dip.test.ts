@@ -38,6 +38,14 @@ describe('HHKB DIP switches', () => {
     expect(getLeftSlotRoles([false, false, false, true, true, false])).toEqual({ outer: 'fn', inner: 'alt' });
   });
 
+  it('keeps left and right diamond legends consistent with mode', () => {
+    expect(getEffectivePrintedLegend('MetaRight', '◇', '⌘', DEFAULT_DIP).legend).toBe('◇');
+    expect(getEffectivePrintedLegend('MetaRight', '◇', '⌘', setDipMode(DEFAULT_DIP, 'mac')).sub).toBe('⌘');
+    expect(getEffectivePrintedLegend('MetaRight', '◇', '⌘', setDipMode(DEFAULT_DIP, 'win')).legend).toBe(
+      'Win',
+    );
+  });
+
   it('changes printed keycap legends with DIP switches', () => {
     expect(getEffectivePrintedLegend('MetaLeft', '◇', '⌘', DEFAULT_DIP).legend).toBe('◇');
     expect(

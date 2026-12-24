@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
-import { useAtom, useAtomValue, useSetAtom } from 'jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { ScanLine } from 'lucide-react';
 import { Button, Kbd, ScrollArea, SegmentedControl, Switch, Tooltip } from '@pika-lab/react';
 import { HHKB_ROWS, getKeyTooltip, getTargetPhysicalCodes, type KeySpec } from '../lib/keyboard';
+import { PALETTES, paletteToCssVars } from '../theme/keycapPalette';
 import { getCharMapForHints, getEffectiveOverrides } from '../lib/mapping';
 import {
   DIP_SWITCH_INFO,
@@ -29,6 +30,7 @@ import {
   mappingProfileAtom,
   sessionAtom,
   settingsAtom,
+  patchSettings,
   startDipCalibration,
   submitDipSample,
   toggleDipSwitch,
@@ -50,7 +52,7 @@ const CALIBRATION_STEPS = [
 ];
 
 export function HhkbKeyboard() {
-  const [settings, setSettings] = useAtom(settingsAtom);
+  const settings = useAtomValue(settingsAtom);
   const activeHighlight = useAtomValue(activeHighlightAtom);
   const lastError = useAtomValue(lastErrorKeyAtom);
   const lastKey = useAtomValue(lastKeyAtom);
@@ -90,7 +92,7 @@ export function HhkbKeyboard() {
   };
 
   return (
-    <section className="kb-section" aria-label="HHKB 键盘">
+    <section className={`kb-section ${fnModeActive ? 'is-fn-preview' : ''}`} aria-label="HHKB 键盘">
       <div className="kb-header">
         <h2>HHKB 键盘</h2>
         <div className="kb-controls">
@@ -101,7 +103,7 @@ export function HhkbKeyboard() {
             size="small"
             value={settings.legendMode}
             onUpdateValue={value => {
-              setSettings({ ...settings, legendMode: value as LegendMode });
+              patchSettings({ legendMode: value as LegendMode });
               if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
             }}
           />
@@ -110,7 +112,7 @@ export function HhkbKeyboard() {
               aria-label="Fn 层预览"
               size="small"
               value={settings.fnPreview}
-              onUpdateValue={value => setSettings({ ...settings, fnPreview: Boolean(value) })}
+              onUpdateValue={value => patchSettings({ fnPreview: Boolean(value) })}
             />
             <span>Fn 层</span>
           </label>
@@ -119,7 +121,7 @@ export function HhkbKeyboard() {
               aria-label="下一键提示"
               size="small"
               value={settings.targetHint}
-              onUpdateValue={value => setSettings({ ...settings, targetHint: Boolean(value) })}
+              onUpdateValue={value => patchSettings({ targetHint: Boolean(value) })}
             />
             <span>提示</span>
           </label>
@@ -129,7 +131,7 @@ export function HhkbKeyboard() {
                 aria-label="墨灰配色"
                 aria-pressed={settings.colorway === 'charcoal'}
                 className={`swatch swatch-charcoal ${settings.colorway === 'charcoal' ? 'is-active' : ''}`}
-                onClick={() => setSettings({ ...settings, colorway: 'charcoal' as Colorway })}
+                onClick={() => patchSettings({ colorway: 'charcoal' as Colorway })}
                 type="button"
               />
             </Tooltip>
@@ -138,7 +140,7 @@ export function HhkbKeyboard() {
                 aria-label="象牙白配色"
                 aria-pressed={settings.colorway === 'ivory'}
                 className={`swatch swatch-ivory ${settings.colorway === 'ivory' ? 'is-active' : ''}`}
-                onClick={() => setSettings({ ...settings, colorway: 'ivory' as Colorway })}
+                onClick={() => patchSettings({ colorway: 'ivory' as Colorway })}
                 type="button"
               />
             </Tooltip>
@@ -207,114 +209,151 @@ export function HhkbKeyboard() {
         orientation="horizontal"
         size="small"
       >
-        <div className={`hhkb-case colorway-${settings.colorway}`}>
-          <div className="case-bezel-top" aria-hidden="true">
-            <span className="case-model">HHKB Professional</span>
-            <span className="case-leds">
-              <i className={session.status === 'running' ? 'led-on' : ''} />
-              <i className={fnModeActive ? 'led-amber' : ''} />
-            </span>
-          </div>
+        <div
+          className={`hhkb-case colorway-${settings.colorway} ${fnModeActive ? 'is-fn-mode' : ''}`}
+          style={paletteToCssVars(PALETTES[settings.colorway])}
+        >
+          <div className="kb-well">
+            <div className="kb-rows">
+              {HHKB_ROWS.map((row, rowIndex) => (
+                <div className="kb-row" key={rowIndex}>
+                  {row.map(item => {
+                    if ('block' in item) {
+                      if (item.block === 'shoulder') {
+                        return (
+                          <div
+                            className="kb-shoulder-slot"
+                            key={item.id}
+                            style={{ width: `${(item.w / 15) * 100}%` }}
+                            aria-hidden="true"
+                          >
+                            <span className="kb-shoulder" />
+                          </div>
+                        );
+                      }
+                      return (
+                        <div
+                          className="kb-logo-slot"
+                          key={item.id}
+                          style={{ width: `${(item.w / 15) * 100}%` }}
+                          aria-hidden="true"
+                        >
+                          <div className="kb-logo">
+                            <span className="kb-logo-mark">HHKB</span>
+                            <span className="kb-logo-model">Professional 2</span>
+                          </div>
+                        </div>
+                      );
+                    }
 
-          <div className="kb-rows">
-            {HHKB_ROWS.map((row, rowIndex) => (
-              <div className="kb-row" key={rowIndex}>
-                {row.map((key, colIndex) => {
-                  if (!key) {
+                    const key = item;
+                    const isLeftFnSlot =
+                      (key.id === 'AltLeft' && leftRoles.outer === 'fn') ||
+                      (key.id === 'MetaLeft' && leftRoles.inner === 'fn');
+                    const isFnMaster = key.id === 'HHKB_Fn' || isLeftFnSlot;
+                    const isPressed =
+                      primarySet.has(key.code) || (fnModeActive && isFnMaster && activeHighlight.fnActive);
+                    const isMapped = mappedSet.has(key.code) && !isPressed;
+                    const isTarget = targetSet.has(key.code);
+                    const isError = lastError?.code === key.code;
+                    const printed = getEffectivePrintedLegend(key.id, key.legend, key.sub, dip);
+                    const calibrationKeyId = calibration ? CALIBRATION_STEPS[calibration.step].keyId : null;
+                    const isCalibrationTarget = calibrationKeyId === key.id;
+
+                    const classes = [
+                      'keycap',
+                      `kind-${key.kind}`,
+                      isPressed ? 'is-pressed' : '',
+                      isMapped ? 'is-mapped' : '',
+                      isTarget && !isPressed ? 'is-target' : '',
+                      isError ? 'is-error' : '',
+                      fnModeActive
+                        ? isFnMaster
+                          ? 'is-fn-master'
+                          : key.fn
+                            ? `is-fn-active-key fn-${key.fn.group}`
+                            : 'is-fn-inactive'
+                        : '',
+                      isCalibrationTarget ? 'is-calibration-target' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ');
+
+                    const faceClasses = [
+                      'keycap-face',
+                      key.kind === 'num' || key.kind === 'punct' ? 'face-topleft' : '',
+                      key.kind === 'mod' || key.kind === 'special' ? 'face-mod' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ');
+
                     return (
-                      <div className="kb-blocker-slot" key={`sp-${rowIndex}-${colIndex}`} aria-hidden="true">
-                        <span className="kb-blocker-step" />
+                      <div className="key-slot" key={key.id} style={{ width: `${(key.w / 15) * 100}%` }}>
+                        <button
+                          aria-label={printed.legend || key.legend || key.code}
+                          className={classes}
+                          onClick={() => {
+                            triggerVirtualKey(key);
+                            if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+                          }}
+                          title={getTooltipForSlot(key, printed.legend, dip, topRightAction)}
+                          type="button"
+                        >
+                          <span className={faceClasses}>
+                            {fnModeActive ? (
+                              isFnMaster ? (
+                                <span className="fn-label is-master">Fn</span>
+                              ) : key.fn ? (
+                                <>
+                                  <i className="fn-bar" aria-hidden="true" />
+                                  <span className={`fn-label ${key.fn.group === 'arrow' ? 'is-arrow' : ''}`}>
+                                    {key.fn.label}
+                                  </span>
+                                </>
+                              ) : null
+                            ) : (
+                              <>
+                                {settings.legendMode === 'full' && (
+                                  <span
+                                    className={`legend-stack ${key.kind === 'mod' || key.kind === 'special' ? 'is-mod' : ''}`}
+                                  >
+                                    {key.kind === 'mod' || key.kind === 'special' ? (
+                                      <>
+                                        {printed.sub && <span className="legend-sub">{printed.sub}</span>}
+                                        {printed.legend && (
+                                          <span
+                                            className={`legend-base ${printed.legend.length > 6 ? 'is-long' : ''}`}
+                                          >
+                                            {printed.legend}
+                                          </span>
+                                        )}
+                                      </>
+                                    ) : (
+                                      <>
+                                        {key.shift && key.shift !== printed.legend && (
+                                          <span className="legend-shift">{key.shift}</span>
+                                        )}
+                                        {printed.legend && (
+                                          <span className="legend-base">{printed.legend}</span>
+                                        )}
+                                      </>
+                                    )}
+                                  </span>
+                                )}
+                                {settings.legendMode === 'subtle' && printed.legend && (
+                                  <span className="legend-subtle">{printed.legend}</span>
+                                )}
+                                {key.homeBump && <span className="home-bump" aria-hidden="true" />}
+                              </>
+                            )}
+                          </span>
+                        </button>
                       </div>
                     );
-                  }
-
-                  const isLeftFnSlot =
-                    (key.id === 'AltLeft' && leftRoles.outer === 'fn') ||
-                    (key.id === 'MetaLeft' && leftRoles.inner === 'fn');
-                  const isFnMaster = key.id === 'HHKB_Fn' || isLeftFnSlot;
-                  const isPressed =
-                    primarySet.has(key.code) || (fnModeActive && isFnMaster && activeHighlight.fnActive);
-                  const isMapped = mappedSet.has(key.code) && !isPressed;
-                  const isTarget = targetSet.has(key.code);
-                  const isError = lastError?.code === key.code;
-                  const printed = getEffectivePrintedLegend(key.id, key.legend, key.sub, dip);
-                  const calibrationKeyId = calibration ? CALIBRATION_STEPS[calibration.step].keyId : null;
-                  const isCalibrationTarget = calibrationKeyId === key.id;
-
-                  const classes = [
-                    'keycap',
-                    `kind-${key.kind}`,
-                    isPressed ? 'is-pressed' : '',
-                    isMapped ? 'is-mapped' : '',
-                    isTarget && !isPressed ? 'is-target' : '',
-                    isError ? 'is-error' : '',
-                    fnModeActive && !key.fn && !isFnMaster ? 'is-fn-dim' : '',
-                    isCalibrationTarget ? 'is-calibration-target' : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ');
-
-                  const ariaLabel = printed.legend || key.legend || key.code;
-
-                  return (
-                    <div className="key-slot" key={key.id} style={{ width: `${(key.w / 15) * 100}%` }}>
-                      <button
-                        aria-label={ariaLabel}
-                        className={classes}
-                        onClick={() => {
-                          triggerVirtualKey(key);
-                          if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-                        }}
-                        title={getTooltipForSlot(key, printed.legend, dip, topRightAction)}
-                        type="button"
-                      >
-                        <span className="keycap-face">
-                          {fnModeActive ? (
-                            isFnMaster ? (
-                              <span className="fn-label fn-group-system is-master">Fn</span>
-                            ) : key.fn ? (
-                              <span className={`fn-label fn-group-${key.fn.group}`}>{key.fn.label}</span>
-                            ) : (
-                              <span className="fn-ghost">{printed.legend}</span>
-                            )
-                          ) : (
-                            <>
-                              {settings.legendMode === 'full' && (
-                                <span className="legend-stack">
-                                  {key.shift && key.shift !== printed.legend && (
-                                    <span className="legend-shift">{key.shift}</span>
-                                  )}
-                                  {printed.legend && (
-                                    <span
-                                      className={`legend-base ${printed.legend.length > 4 ? 'is-long' : ''}`}
-                                    >
-                                      {printed.legend}
-                                    </span>
-                                  )}
-                                  {printed.sub && <span className="legend-sub">{printed.sub}</span>}
-                                </span>
-                              )}
-                              {settings.legendMode === 'subtle' && printed.legend && (
-                                <span
-                                  className={`legend-subtle ${printed.legend.length > 4 ? 'is-long' : ''}`}
-                                >
-                                  {printed.legend}
-                                </span>
-                              )}
-                              {key.homeBump && <span className="home-bump" aria-hidden="true" />}
-                            </>
-                          )}
-
-                          {isTarget && !isPressed && !fnModeActive && settings.legendMode === 'blank' && (
-                            <span className="target-dot" aria-hidden="true" />
-                          )}
-                        </span>
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            ))}
+                  })}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </ScrollArea>

@@ -62,6 +62,10 @@ export const settingsAtom = atom(
   (_get, set, next: PracticeSettings) => set(settingsStorageAtom, next),
 );
 
+export function patchSettings(patch: Partial<PracticeSettings>, store: Store = appStore) {
+  store.set(settingsStorageAtom, { ...store.get(settingsAtom), ...patch });
+}
+
 export const categoryAtom = atomWithStorage<LessonCategory>('hhkb-typist:category', 'quotes');
 export const lengthAtom = atomWithStorage<LessonLength>('hhkb-typist:length', 'short');
 export const customPassagesAtom = atomWithStorage<string[]>('hhkb-typist:custom-passages', []);

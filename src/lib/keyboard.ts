@@ -8,6 +8,14 @@ export interface FnSpec {
   group: FnGroup;
 }
 
+export interface BlockSlot {
+  id: string;
+  block: 'shoulder' | 'logo';
+  w: number;
+}
+
+export type RowItem = KeySpec | BlockSlot;
+
 export interface KeySpec {
   id: string;
   code: string;
@@ -103,7 +111,7 @@ const RAW_KEYS: KeySpec[][] = [
     },
   ],
   [
-    { id: 'ControlLeft', code: 'ControlLeft', w: 1.75, row: 2, legend: 'Ctrl', kind: 'mod' },
+    { id: 'ControlLeft', code: 'ControlLeft', w: 1.75, row: 2, legend: 'Control', kind: 'mod' },
     ALPHA('KeyA', 'A', 2, fn('Vol−', '音量减小', 'media')),
     ALPHA('KeyS', 'S', 2, fn('Vol+', '音量增大', 'media')),
     ALPHA('KeyD', 'D', 2, fn('Mute', '静音切换', 'media')),
@@ -115,7 +123,7 @@ const RAW_KEYS: KeySpec[][] = [
     ALPHA('KeyL', 'L', 2, fn('PgUp', '向上翻页 / Page Up', 'navigation')),
     { ...PUNCT('Semicolon', ';', ':'), fn: fn('←', '方向键 左', 'arrow') },
     { ...PUNCT('Quote', "'", '"'), fn: fn('→', '方向键 右', 'arrow') },
-    { id: 'Enter', code: 'Enter', w: 2.25, row: 2, legend: 'Enter', kind: 'special' },
+    { id: 'Enter', code: 'Enter', w: 2.25, row: 2, legend: 'Return', kind: 'special' },
   ],
   [
     { id: 'ShiftLeft', code: 'ShiftLeft', w: 2.25, row: 3, legend: 'Shift', kind: 'mod' },
@@ -131,15 +139,17 @@ const RAW_KEYS: KeySpec[][] = [
   [
     { id: 'AltLeft', code: 'AltLeft', w: 1, row: 4, legend: 'Alt', sub: '⌥', kind: 'mod' },
     { id: 'MetaLeft', code: 'MetaLeft', w: 1.5, row: 4, legend: '◇', sub: '⌘', kind: 'mod' },
-    { id: 'Space', code: 'Space', w: 7, row: 4, legend: '', kind: 'space' },
+    { id: 'Space', code: 'Space', w: 6, row: 4, legend: '', kind: 'space' },
     { id: 'MetaRight', code: 'MetaRight', w: 1.5, row: 4, legend: '◇', sub: '⌘', kind: 'mod' },
     { id: 'AltRight', code: 'AltRight', w: 1, row: 4, legend: 'Alt', sub: '⌥', kind: 'mod' },
   ],
 ];
 
 export const HHKB_KEYS: KeySpec[] = RAW_KEYS.flat();
-export const HHKB_ROWS: (KeySpec | null)[][] = RAW_KEYS.map((row, rowIndex) =>
-  rowIndex === 4 ? [null, ...row, null] : row,
+export const HHKB_ROWS: RowItem[][] = RAW_KEYS.map((row, rowIndex) =>
+  rowIndex === 4
+    ? [{ id: 'ShoulderLeft', block: 'shoulder', w: 1.5 }, ...row, { id: 'LogoRight', block: 'logo', w: 2.5 }]
+    : row,
 );
 export const KEY_BY_CODE = new Map(HHKB_KEYS.map(key => [key.code, key]));
 export const KEY_BY_ID = new Map(HHKB_KEYS.map(key => [key.id, key]));

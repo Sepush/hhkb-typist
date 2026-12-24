@@ -171,116 +171,48 @@
 .kb-case-scroll-content {
   display: flex;
   justify-content: center;
-  padding: 6px 4px 12px;
+  padding: 6px 2px 16px;
 }
 
 .hhkb-case {
-  --key-gap: 6px;
-  --key-depth: 5px;
-  position: relative;
+  flex-shrink: 0;
   width: 100%;
-  max-width: 920px;
-  border-radius: 13px;
-  padding: 0 15px 14px;
-  transition: background-color 0.2s ease;
-}
-
-.hhkb-case.colorway-charcoal {
-  background: linear-gradient(180deg, #2e313a 0%, #272932 100%);
+  max-width: 950px;
+  border-radius: 4px;
+  padding: 20px 9px 11px;
+  background: linear-gradient(180deg, var(--case-bg-top), var(--case-bg-bottom));
   box-shadow:
-    0 22px 38px -16px rgba(15, 16, 22, 0.42),
-    0 5px 0 #181920,
-    inset 0 1px 0 rgba(255, 255, 255, 0.09);
-
-  --cap-alpha-top: #e7e4dd;
-  --cap-alpha-bg: #d8d5cc;
-  --cap-alpha-side: #b0ada4;
-  --cap-alpha-text: #25272d;
-  --cap-mod-top: #494d58;
-  --cap-mod-bg: #3a3d47;
-  --cap-mod-side: #23252c;
-  --cap-mod-text: #e8eaf1;
-  --case-blocker: #292b34;
-  --case-muted-text: rgba(235, 235, 242, 0.32);
+    0 4px 0 var(--case-side-shadow),
+    0 20px 32px -16px rgba(15, 16, 20, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: background 0.2s ease;
 }
 
-.hhkb-case.colorway-ivory {
-  background: linear-gradient(180deg, #e8e4da 0%, #dedad0 100%);
-  box-shadow:
-    0 22px 36px -16px rgba(40, 35, 22, 0.26),
-    0 5px 0 #c3bfb3,
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
-
-  --cap-alpha-top: #fdfcf8;
-  --cap-alpha-bg: #f5f3ed;
-  --cap-alpha-side: #c6c2b7;
-  --cap-alpha-text: #272930;
-  --cap-mod-top: #dfdbd1;
-  --cap-mod-bg: #d0ccc1;
-  --cap-mod-side: #a8a397;
-  --cap-mod-text: #30323a;
-  --case-blocker: #d4d0c5;
-  --case-muted-text: rgba(55, 52, 44, 0.42);
-}
-
-.case-bezel-top {
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 3px;
-}
-
-.case-model {
-  font-family: var(--font-mono);
-  font-size: 8px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--case-muted-text);
-}
-
-.case-leds {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.case-leds i {
-  display: block;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.3);
-}
-
-.case-leds i.led-on {
-  background: #4be08a;
-  box-shadow: 0 0 6px rgba(75, 224, 138, 0.8);
-}
-
-.case-leds i.led-amber {
-  background: var(--amber-bright);
-  box-shadow: 0 0 7px rgba(242, 188, 82, 0.85);
-}
-
-/* 用容器宽度单位计算 1u 键帽尺寸：1u 顶面严格接近正方形，键盘不产生拉伸畸变 */
-.kb-rows {
+.kb-well {
   container-type: inline-size;
   --pitch: calc(100cqw / 15);
+  --key-gap: 6px;
   --cap-u: calc(var(--pitch) - var(--key-gap));
+  --skirt: 6px;
+  background: var(--case-well);
+  border-radius: 2px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+.kb-rows {
   display: flex;
   flex-direction: column;
-  gap: 3px;
 }
 
 .kb-row {
   display: flex;
   align-items: flex-start;
   width: 100%;
+  height: var(--pitch);
 }
 
 .key-slot {
-  height: calc(var(--cap-u) + var(--key-depth));
+  height: var(--pitch);
   padding: 0 calc(var(--key-gap) / 2);
   flex-shrink: 0;
 }
@@ -290,71 +222,181 @@
   width: 100%;
   height: var(--cap-u);
   border: 0;
-  background: transparent;
+  background: var(--alpha-side);
+  border-radius: 4px;
   padding: 0;
   margin: 0;
   cursor: pointer;
   display: block;
   -webkit-appearance: none;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+}
+
+.keycap.kind-mod,
+.keycap.kind-special {
+  background: var(--mod-side);
 }
 
 .keycap-face {
   position: absolute;
-  inset: 0;
-  border-radius: 6px;
-  color: var(--cap-text);
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: var(--skirt);
+  border-radius: 3.5px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transform: translateY(0);
-  transition:
-    transform 0.055s ease,
-    box-shadow 0.09s ease,
-    background 0.1s ease,
-    opacity 0.15s ease;
+  color: var(--text);
+  background-color: var(--bg);
+  background-image: radial-gradient(115% 105% at 50% 32%, var(--hi) 0%, var(--bg) 62%, var(--edge) 100%);
   box-shadow:
-    0 var(--key-depth) 0 var(--cap-side),
-    0 calc(var(--key-depth) + 3px) 7px -2px rgba(0, 0, 0, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.06),
+    0 1px 2px rgba(0, 0, 0, 0.22);
+  transform: translateY(0);
+  transition: transform 0.06s ease;
 }
 
-.keycap.kind-alpha .keycap-face,
-.keycap.kind-num .keycap-face,
-.keycap.kind-punct .keycap-face {
-  background: linear-gradient(180deg, var(--cap-alpha-top), var(--cap-alpha-bg));
-  color: var(--cap-alpha-text);
-  --cap-side: var(--cap-alpha-side);
+.keycap.kind-alpha,
+.keycap.kind-num,
+.keycap.kind-punct,
+.keycap.kind-space {
+  --bg: var(--alpha-bg);
+  --hi: var(--alpha-hi);
+  --edge: var(--alpha-edge);
+  --text: var(--alpha-text);
+  --shift-text: var(--alpha-shift-text);
+  --sub-text: var(--alpha-sub-text);
+  --subtle-text: var(--alpha-subtle-text);
+  --bump: var(--alpha-bump);
+  --side: var(--alpha-side);
 }
 
-.keycap.kind-mod .keycap-face,
-.keycap.kind-special .keycap-face,
-.keycap.kind-space .keycap-face {
-  background: linear-gradient(180deg, var(--cap-mod-top), var(--cap-mod-bg));
-  color: var(--cap-mod-text);
-  --cap-side: var(--cap-mod-side);
+.keycap.kind-mod,
+.keycap.kind-special {
+  --bg: var(--mod-bg);
+  --hi: var(--mod-hi);
+  --edge: var(--mod-edge);
+  --text: var(--mod-text);
+  --shift-text: var(--mod-sub-text);
+  --sub-text: var(--mod-sub-text);
+  --subtle-text: var(--mod-subtle-text);
+  --bump: var(--mod-bump);
+  --side: var(--mod-side);
 }
 
+.keycap {
+  background: var(--side);
+}
+
+.keycap-face.face-topleft,
+.keycap-face.face-mod {
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 6px 8px;
+  box-sizing: border-box;
+}
+
+.keycap-face.face-mod {
+  padding-top: 7px;
+}
+
+.legend-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  line-height: 1.08;
+  user-select: none;
+  pointer-events: none;
+}
+
+.legend-base {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.12;
+  color: var(--text);
+}
+
+.legend-stack.is-mod .legend-base,
+.kind-special .legend-base {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.legend-base.is-long {
+  font-size: 12.5px;
+  letter-spacing: -0.02em;
+}
+
+.legend-shift {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--shift-text);
+}
+
+.legend-sub {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--sub-text);
+}
+
+.legend-subtle {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--subtle-text);
+  user-select: none;
+}
+
+.home-bump {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 2.5px;
+  border-radius: 1.5px;
+  background: var(--bump);
+  pointer-events: none;
+}
+
+/* 按下：键帽顶面向下行程移动，露出裙边变薄，颜色与形状同时反馈 */
 .keycap.is-pressed {
   z-index: 3;
 }
 
-.keycap.is-pressed .keycap-face {
-  background: linear-gradient(180deg, #e86a47, #d44f2e);
-  color: #fff8f2;
-  --cap-side: #8f2e18;
-  transform: translateY(4px);
+.hhkb-case .keycap.is-pressed .keycap-face {
+  background-color: #d95736;
+  background-image: none;
+  color: #fff;
+  transform: translateY(3.5px);
   box-shadow:
-    0 1px 0 #8f2e18,
-    0 0 0 3px var(--accent-ring);
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 0 0 2px var(--accent-ring);
 }
 
-/* 映射目标统一用蓝色虚线框，与琥珀色「下一键提示」明确区分 */
+.hhkb-case .keycap.is-pressed .legend-base,
+.hhkb-case .keycap.is-pressed .legend-shift,
+.hhkb-case .keycap.is-pressed .legend-sub,
+.hhkb-case .keycap.is-pressed .legend-subtle,
+.hhkb-case .keycap.is-pressed .fn-label {
+  color: #fff;
+}
+
+.hhkb-case .keycap.is-pressed .fn-bar {
+  display: none;
+}
+
 .keycap.is-mapped .keycap-face {
   outline: 2px dashed var(--mapped);
   outline-offset: -5px;
-  box-shadow:
-    0 var(--key-depth) 0 var(--cap-side),
-    0 0 0 2px var(--mapped-soft);
 }
 
 .keycap.is-target:not(.is-pressed) {
@@ -364,24 +406,16 @@
 .keycap.is-target:not(.is-pressed) .keycap-face {
   outline: 2px solid var(--amber);
   outline-offset: -2px;
-  animation: targetGlow 1.9s ease-in-out infinite;
 }
 
 .target-dot {
-  position: absolute;
-  top: 5px;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--amber);
-  pointer-events: none;
+  display: none;
 }
 
 .keycap.is-error .keycap-face {
-  background: linear-gradient(180deg, #e05362, #c92f3e);
-  color: #fff;
-  --cap-side: #8a1d28;
-  transform: translateY(4px);
+  background-color: #c92f3e;
+  background-image: none;
+  transform: translateY(3px);
 }
 
 .keycap.is-calibration-target {
@@ -390,179 +424,150 @@
 
 .keycap.is-calibration-target .keycap-face {
   outline: 3px solid var(--accent);
-  outline-offset: 3px;
-  animation: calPulse 1.1s ease-in-out infinite;
+  outline-offset: 2px;
 }
 
-.legend-stack {
+/* Fn 层预览：纯色无透明压暗；所有有效功能键统一亮白底 + 深墨字，分组用顶部 4px 色条 */
+.hhkb-case.is-fn-mode .keycap {
+  background: var(--fn-inactive-side);
+}
+
+.hhkb-case.is-fn-mode .keycap-face {
+  background-color: var(--fn-inactive-bg);
+  background-image: none;
+  box-shadow: none;
+  color: var(--fn-text);
+}
+
+.hhkb-case.is-fn-mode .keycap.is-fn-active-key,
+.hhkb-case.is-fn-mode .keycap.is-fn-master {
+  background: var(--fn-active-side);
+}
+
+.hhkb-case.is-fn-mode .keycap.is-fn-active-key .keycap-face,
+.hhkb-case.is-fn-mode .keycap.is-fn-master .keycap-face {
+  background-color: var(--fn-active-bg);
+  background-image: none;
+  color: var(--fn-text);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 1px 2px rgba(0, 0, 0, 0.2);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 4px;
+}
+
+.keycap.is-fn-master .keycap-face {
+  box-shadow: inset 0 0 0 2px var(--fn-master-ring) !important;
+}
+
+.fn-bar {
+  position: absolute;
+  top: 0;
+  left: 6px;
+  right: 6px;
+  height: 4px;
+  border-radius: 0 0 2px 2px;
+  pointer-events: none;
+}
+
+.fn-arrow .fn-bar {
+  background: var(--fn-bar-arrow);
+}
+.fn-navigation .fn-bar {
+  background: var(--fn-bar-nav);
+}
+.fn-function .fn-bar {
+  background: var(--fn-bar-fn);
+}
+.fn-media .fn-bar {
+  background: var(--fn-bar-media);
+}
+.fn-keypad .fn-bar,
+.fn-system .fn-bar {
+  background: var(--fn-bar-other);
+}
+
+.fn-label {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--fn-text);
+  user-select: none;
+}
+
+.fn-label.is-arrow {
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.fn-label.is-master {
+  font-size: 13.5px;
+  color: var(--fn-text);
+}
+
+.kb-shoulder-slot,
+.kb-logo-slot {
+  height: var(--pitch);
+  flex-shrink: 0;
+  padding: 0 calc(var(--key-gap) / 2);
+  position: relative;
+}
+
+.kb-shoulder {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: 6px;
+  height: calc(var(--cap-u) * 0.66);
+  border-radius: 3px;
+  background: var(--shoulder-bg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.14),
+    0 2px 2px rgba(0, 0, 0, 0.22);
+}
+
+.kb-logo {
+  position: absolute;
+  left: 5px;
+  right: 2px;
+  bottom: 4px;
+  height: calc(var(--cap-u) * 0.76);
+  border-radius: 3px;
+  background: var(--shoulder-bg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.12);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  line-height: 1.05;
+  gap: 1px;
   user-select: none;
-  pointer-events: none;
 }
 
-.legend-shift {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.1;
-  opacity: 0.78;
-}
-
-.legend-base {
-  font-family: var(--font-mono);
+.kb-logo-mark {
+  font-family: var(--font-sans);
   font-size: 15px;
-  font-weight: 700;
-  line-height: 1.1;
-  color: inherit;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--logo-text);
+  text-shadow: var(--logo-text-shadow);
+  line-height: 1;
 }
 
-.kind-mod .legend-base,
-.kind-special .legend-base {
+.kb-logo-model {
   font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 650;
-}
-
-.legend-base.is-long {
-  font-size: 10.5px;
-  letter-spacing: -0.02em;
-}
-
-.legend-sub {
-  font-size: 10.5px;
+  font-size: 8.5px;
   font-weight: 600;
-  line-height: 1.1;
-  opacity: 0.68;
-}
-
-.legend-subtle {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 600;
-  opacity: 0.32;
-  user-select: none;
-}
-
-.legend-subtle.is-long {
-  font-family: var(--font-sans);
-  font-size: 10px;
-}
-
-.legend-subtle:hover,
-.keycap:hover .legend-subtle {
-  opacity: 0.8;
-}
-
-.home-bump {
-  position: absolute;
-  bottom: 7px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 13px;
-  height: 2.5px;
-  border-radius: 2px;
-  background: currentColor;
-  opacity: 0.26;
-  pointer-events: none;
-}
-
-.keycap.is-pressed .home-bump {
-  bottom: 5px;
-}
-
-/* Fn 层专用展示：整颗键帽居中显示，不与其他角标争抢 */
-.fn-label {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  user-select: none;
-  pointer-events: none;
-}
-
-.fn-group-arrow {
-  font-size: 20px;
-  color: #c94726;
-}
-
-.colorway-charcoal .keycap.kind-mod .fn-group-arrow,
-.colorway-charcoal .keycap.kind-special .fn-group-arrow {
-  color: #ff8b68;
-}
-
-.fn-group-function {
-  font-size: 13px;
-  color: inherit;
-}
-
-.fn-group-navigation {
-  font-size: 12px;
-  color: #2162cc;
-}
-
-.colorway-charcoal .fn-group-navigation {
-  color: #7eb0ff;
-}
-
-.fn-group-media {
-  font-size: 11px;
-  color: #8a5a08;
-}
-
-.colorway-charcoal .fn-group-media {
-  color: #f0bd58;
-}
-
-.fn-group-keypad,
-.fn-group-system {
-  font-size: 12px;
-  color: inherit;
-  opacity: 0.82;
-}
-
-.fn-group-system.is-master {
-  opacity: 1;
-  font-size: 13px;
-  color: #fff;
-}
-
-.fn-ghost {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  opacity: 0.24;
-  pointer-events: none;
-}
-
-.keycap.is-fn-dim .keycap-face {
-  opacity: 0.55;
-}
-
-.keycap.is-fn-dim.is-pressed .keycap-face {
-  opacity: 1;
-}
-
-.kb-blocker-slot {
-  width: 10%;
-  flex-shrink: 0;
-  height: calc(var(--cap-u) + var(--key-depth));
-  position: relative;
-  padding: 0 calc(var(--key-gap) / 2);
-}
-
-.kb-blocker-step {
-  position: absolute;
-  left: 3px;
-  right: 3px;
-  bottom: 0;
-  height: calc(var(--cap-u) * 0.68);
-  border-radius: 5px;
-  background: var(--case-blocker);
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.07),
-    inset 0 -2px 3px rgba(0, 0, 0, 0.18);
+  letter-spacing: 0.03em;
+  color: var(--logo-sub-text);
+  text-shadow: var(--logo-text-shadow);
+  line-height: 1.2;
 }
 
 .kb-bottom {
@@ -810,9 +815,9 @@
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 760px) {
   .hhkb-case {
-    width: 680px;
+    width: 780px;
     max-width: none;
   }
 

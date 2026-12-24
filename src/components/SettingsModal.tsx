@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useAtom, useAtomValue, useSetAtom } from 'jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { Trash2 } from 'lucide-react';
 import { Button, Kbd, Modal, ScrollArea, SegmentedControl, Switch, Tag } from '@pika-lab/react';
 import {
@@ -9,12 +9,13 @@ import {
   clearHistory,
   historyAtom,
   settingsAtom,
+  patchSettings,
   type ViewLayout,
 } from '../state/store';
 
 export function SettingsModal() {
   const activeModal = useAtomValue(activeModalAtom);
-  const [settings, setSettings] = useAtom(settingsAtom);
+  const settings = useAtomValue(settingsAtom);
   const history = useAtomValue(historyAtom);
   const bestWpm = useAtomValue(bestWpmAtom);
   const setModal = useSetAtom(activeModalAtom);
@@ -44,7 +45,7 @@ export function SettingsModal() {
           <Switch
             aria-label="按键音效"
             value={settings.sound}
-            onUpdateValue={value => setSettings({ ...settings, sound: Boolean(value) })}
+            onUpdateValue={value => patchSettings({ sound: Boolean(value) })}
           />
         </div>
 
@@ -58,7 +59,7 @@ export function SettingsModal() {
             ]}
             size="small"
             value={settings.viewLayout}
-            onUpdateValue={value => setSettings({ ...settings, viewLayout: value as ViewLayout })}
+            onUpdateValue={value => patchSettings({ viewLayout: value as ViewLayout })}
           />
         </div>
 
