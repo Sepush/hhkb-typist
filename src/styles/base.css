@@ -114,27 +114,12 @@ button {
   height: 34px;
   border-radius: 9px;
   background: #262830;
+  color: #f5f2ea;
   box-shadow: 0 3px 0 #17181d;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(2, 1fr);
-  gap: 2.5px;
-  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin-bottom: 2px;
-}
-
-.bm-key {
-  border-radius: 1.5px;
-  background: #e8e4da;
-}
-
-.bm-accent {
-  background: #e05c39;
-}
-
-.bm-wide {
-  grid-column: span 2;
-  background: #d95736;
 }
 
 .brand-title-row {

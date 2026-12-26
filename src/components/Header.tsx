@@ -16,11 +16,13 @@ export function Header() {
     <header className="app-header">
       <div className="brand">
         <div className="brand-mark" aria-hidden="true">
-          <span className="bm-key bm-accent" />
-          <span className="bm-key" />
-          <span className="bm-key" />
-          <span className="bm-key bm-wide" />
-          <span className="bm-key" />
+          <svg viewBox="0 0 64 64" width="25" height="25" fill="currentColor">
+            <rect x="10" y="9" width="10" height="46" rx="1.5" />
+            <rect x="27" y="9" width="10" height="46" rx="1.5" />
+            <rect x="44" y="9" width="10" height="46" rx="1.5" />
+            <path d="M18 20h11v10H18z" />
+            <path d="M35 34h11v10H35z" />
+          </svg>
         </div>
         <div className="brand-text">
           <div className="brand-title-row">
